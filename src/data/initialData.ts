@@ -4,16 +4,20 @@ export const initialUsers: UserProfile[] = [
   {
     id: 'user-1',
     nama: 'Budi Santoso',
+    username: 'admin',
     role: 'Admin Operasional',
     cabang: 'Operasional Palembang',
     inisial: 'BS',
+    shift: 'Shift Pagi (08:00 - 17:00 WIB)',
   },
   {
     id: 'user-2',
     nama: 'Hendra',
+    username: 'owner',
     role: 'Owner',
     cabang: 'Operasional Palembang',
     inisial: 'HN',
+    shift: 'Otoritas Eksekutif',
   },
 ];
 

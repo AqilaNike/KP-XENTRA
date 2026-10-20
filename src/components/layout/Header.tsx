@@ -10,6 +10,7 @@ import {
   UserCheck,
   Shield,
   Layers,
+  LogOut,
 } from 'lucide-react';
 import { useInventory } from '../../context/InventoryContext';
 
@@ -23,6 +24,7 @@ export const Header: React.FC = () => {
     unreadNotifCount,
     markNotifRead,
     currentView,
+    logout,
   } = useInventory();
 
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -231,6 +233,19 @@ export const Header: React.FC = () => {
                   <span>
                     Beralih ke: {currentUser.role === 'Admin Operasional' ? 'Owner (Hendra)' : 'Admin Operasional (Budi Santoso)'}
                   </span>
+                </button>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100">
+                <button
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                >
+                  <LogOut className="w-4 h-4 text-red-600" />
+                  <span>Keluar dari Akun</span>
                 </button>
               </div>
             </div>

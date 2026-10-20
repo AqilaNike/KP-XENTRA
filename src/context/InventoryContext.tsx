@@ -37,6 +37,10 @@ interface InventoryContextType {
   setIsInputModalOpen: (open: boolean) => void;
   defaultModalType: 'Stok Masuk' | 'Stok Keluar';
   openInputModalWith: (type: 'Stok Masuk' | 'Stok Keluar', barangId?: string) => void;
+  isAuthenticated: boolean;
+  login: (username: string, password: string, shift?: string) => boolean;
+  quickLogin: (role: 'Admin Operasional' | 'Owner', shift?: string) => void;
+  logout: () => void;
   toasts: Toast[];
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
   removeToast: (id: string) => void;
@@ -75,6 +79,16 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isInputModalOpen, setIsInputModalOpen] = useState<boolean>(false);
   const [defaultModalType, setDefaultModalType] = useState<'Stok Masuk' | 'Stok Keluar'>('Stok Masuk');
   const [toasts, setToasts] = useState<Toast[]>([]);
+  
+  // Authentication state
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    const savedAuth = localStorage.getItem('xentra_auth_v1');
+    return savedAuth === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('xentra_auth_v1', String(isAuthenticated));
+  }, [isAuthenticated]);
 
   useEffect(() => {
     localStorage.setItem('xentra_barang_v1', JSON.stringify(barangList));
@@ -261,14 +275,83 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setIsInputModalOpen(true);
   };
 
+  const login = (usernameInput: string, passwordInput: string, shiftInput?: string): boolean => {
+    const cleanUser = usernameInput.trim().toLowerCase();
+    const cleanPass = passwordInput.trim();
+
+    if (!cleanUser || !cleanPass) {
+      showToast('Harap masukkan username dan password.', 'error');
+      return false;
+    }
+
+    // Admin match: username 'admin', 'budi', or 'budisantoso'
+    if (cleanUser === 'admin' || cleanUser === 'budi' || cleanUser === 'budisantoso') {
+      const adminUser: UserProfile = {
+        ...initialUsers[0],
+        shift: shiftInput || 'Shift Pagi (08:00 - 17:00 WIB)',
+      };
+      setCurrentUser(adminUser);
+      setIsAuthenticated(true);
+      setCurrentView('dashboard');
+      showToast(`Selamat datang, ${adminUser.nama}! Anda masuk sebagai Admin Operasional.`, 'success');
+      return true;
+    }
+
+    // Owner match: username 'owner', 'hendra', or 'bapakhendra'
+    if (cleanUser === 'owner' || cleanUser === 'hendra' || cleanUser === 'bapakhendra') {
+      const ownerUser: UserProfile = {
+        ...initialUsers[1],
+        shift: 'Otoritas Eksekutif',
+      };
+      setCurrentUser(ownerUser);
+      setIsAuthenticated(true);
+      setCurrentView('owner');
+      showToast(`Selamat datang, Bapak Hendra! Anda masuk sebagai Owner CV Xentra.`, 'success');
+      return true;
+    }
+
+    showToast('Username atau password salah! Gunakan akun demo "admin" atau "owner".', 'error');
+    return false;
+  };
+
+  const quickLogin = (role: 'Admin Operasional' | 'Owner', shiftInput?: string) => {
+    if (role === 'Admin Operasional') {
+      const adminUser: UserProfile = {
+        ...initialUsers[0],
+        shift: shiftInput || 'Shift Pagi (08:00 - 17:00 WIB)',
+      };
+      setCurrentUser(adminUser);
+      setIsAuthenticated(true);
+      setCurrentView('dashboard');
+      showToast('Masuk sebagai Budi Santoso (Admin Operasional Gudang)', 'success');
+    } else {
+      const ownerUser: UserProfile = {
+        ...initialUsers[1],
+        shift: 'Otoritas Eksekutif',
+      };
+      setCurrentUser(ownerUser);
+      setIsAuthenticated(true);
+      setCurrentView('owner');
+      showToast('Masuk sebagai Bapak Hendra (Owner CV Xentra)', 'success');
+    }
+  };
+
+  const logout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem('xentra_auth_v1');
+    showToast('Sesi operasional berhasil ditutup. Silakan login kembali.', 'info');
+  };
+
   const resetData = () => {
     localStorage.removeItem('xentra_barang_v1');
     localStorage.removeItem('xentra_transaksi_v1');
     localStorage.removeItem('xentra_user_v1');
+    localStorage.removeItem('xentra_auth_v1');
     setBarangList(initialBarang);
     setTransaksiList(initialTransaksi);
     setCurrentUser(initialUsers[0]);
     setCurrentView('dashboard');
+    setIsAuthenticated(false);
     showToast('Seluruh data inventaris telah di-reset ke data bawaan.', 'info');
   };
 
@@ -295,6 +378,10 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setIsInputModalOpen,
         defaultModalType,
         openInputModalWith,
+        isAuthenticated,
+        login,
+        quickLogin,
+        logout,
         toasts,
         showToast,
         removeToast,

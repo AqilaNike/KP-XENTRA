@@ -56,10 +56,12 @@ export interface TransaksiStok {
 export interface UserProfile {
   id: string;
   nama: string;
+  username?: string;
   role: 'Admin Operasional' | 'Owner';
   cabang: string;
   inisial: string;
   foto?: string;
+  shift?: string;
 }
 
 export interface NotificationItem {
