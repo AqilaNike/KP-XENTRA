@@ -24,7 +24,7 @@
         </form>
 
         <button @click="createModal = true" 
-                class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all flex-shrink-0">
+                class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all flex-shrink-0">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             <span>Tambah Pelanggan Baru</span>
         </button>
@@ -150,7 +150,7 @@
 
                 <div class="flex items-center justify-end space-x-2 pt-2">
                     <button type="button" @click="createModal = false" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-md">Simpan Pelanggan</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-[#dc2626] hover:bg-red-700 text-white rounded-xl shadow-md">Simpan Pelanggan</button>
                 </div>
             </form>
         </div>

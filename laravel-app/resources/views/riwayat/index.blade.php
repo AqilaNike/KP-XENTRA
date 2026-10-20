@@ -77,7 +77,7 @@
                            class="w-1/2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
                     <input type="date" name="end_date" value="{{ $endDate }}" title="Sampai Tanggal"
                            class="w-1/2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
-                    <button type="submit" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold">
+                    <button type="submit" class="px-3 py-2 bg-[#dc2626] hover:bg-red-700 text-white rounded-xl text-xs font-semibold">
                         Cari
                     </button>
                     @if($search || ($jenis && $jenis !== 'all') || ($barangFilter && $barangFilter !== 'all') || $startDate || $endDate)

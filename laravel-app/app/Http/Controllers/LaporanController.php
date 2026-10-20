@@ -87,8 +87,8 @@ class LaporanController extends Controller
             'status' => $status ?? 'Semua',
             'totalValuasi' => $totalValuasi,
             'totalUnit' => $totalUnit,
-            'dicetakOleh' => Auth::user()->name,
-            'rolePencetak' => Auth::user()->role,
+            'dicetakOleh' => Auth::user()?->name ?? 'Admin Operasional',
+            'rolePencetak' => Auth::user()?->role ?? 'Admin',
         ])->setPaper('a4', 'landscape');
 
         return $pdf->download('Laporan_Persediaan_CV_Xentra_' . date('Ymd_His') . '.pdf');

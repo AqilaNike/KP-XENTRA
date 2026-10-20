@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Sistem Stok') - CV Xentra Mesin Laundry</title>
+    <title>@yield('title', 'Sistem Stok') - CV Xentra Mesin Laundry Palembang</title>
     
-    <!-- Google Fonts Inter -->
+    <!-- Google Fonts Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,22 +18,20 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Inter"', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
                         xentra: {
-                            50: '#f0f7ff',
-                            100: '#e0effe',
-                            200: '#bae0fd',
-                            300: '#7cc8fb',
-                            400: '#36abf6',
-                            500: '#0c8ee9',
-                            600: '#0070c7',
-                            700: '#0159a2',
-                            800: '#064c84',
-                            900: '#0b3f6f',
-                            950: '#072849',
+                            red: '#dc2626',
+                            'red-dark': '#b91c1c',
+                            'red-light': '#fee2e2',
+                            sidebar: '#181a1e',
+                            'sidebar-hover': '#24272d',
+                            'sidebar-border': '#2d3139',
+                            bg: '#f8fafc',
+                            card: '#ffffff',
+                            border: '#e2e8f0',
                         }
                     }
                 }
@@ -69,7 +67,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="h-full text-slate-800 antialiased font-sans flex flex-col md:flex-row overflow-x-hidden bg-slate-100" x-data="{ sidebarOpen: false }">
+<body class="h-full text-slate-800 antialiased font-sans flex flex-col md:flex-row overflow-x-hidden bg-[#f8fafc]" x-data="{ sidebarOpen: false }">
 
     @php
         $user = auth()->user();
@@ -82,17 +80,17 @@
     @endphp
 
     <!-- Mobile Header -->
-    <div class="md:hidden flex items-center justify-between bg-slate-900 text-white px-4 py-3 border-b border-slate-800 z-30">
+    <div class="md:hidden flex items-center justify-between bg-[#181a1e] text-white px-4 py-3 border-b border-[#2d3139] z-30">
         <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-white shadow-md">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center font-extrabold text-white text-base shadow-md shadow-red-900/40">
                 X
             </div>
             <div>
-                <span class="font-bold text-sm tracking-wide block leading-none">CV XENTRA</span>
-                <span class="text-[10px] text-slate-400 leading-none">Mesin Laundry Palembang</span>
+                <span class="font-bold text-sm tracking-wide block leading-none">Xentra Mesin Laundry</span>
+                <span class="text-[10px] text-red-400 font-bold tracking-widest leading-none uppercase">PALEMBANG</span>
             </div>
         </div>
-        <button @click="sidebarOpen = !sidebarOpen" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white focus:outline-none">
+        <button @click="sidebarOpen = !sidebarOpen" class="p-2 rounded-lg bg-[#24272d] text-slate-300 hover:text-white focus:outline-none">
             <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
     </div>
@@ -103,17 +101,21 @@
 
     <!-- SIDEBAR NAVIGATION -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-           class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 ease-in-out md:static md:translate-x-0 border-r border-slate-800 shadow-xl md:shadow-none flex-shrink-0">
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-[#181a1e] text-slate-300 flex flex-col transition-transform duration-300 ease-in-out md:static md:translate-x-0 border-r border-[#2d3139] shadow-xl md:shadow-none flex-shrink-0 select-none">
         
         <!-- Brand Header -->
-        <div class="px-5 py-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="p-5 border-b border-[#2d3139] flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-500/20 ring-1 ring-white/20">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-900/40 text-white font-extrabold text-xl tracking-wider ring-2 ring-red-500/20">
                     X
                 </div>
                 <div>
-                    <h1 class="font-extrabold text-white text-base tracking-tight leading-none">CV XENTRA</h1>
-                    <p class="text-[11px] text-cyan-400 font-medium tracking-wide mt-1">Mesin Laundry Palembang</p>
+                    <h1 class="font-bold text-white text-sm leading-tight tracking-wide">
+                        Xentra Mesin Laundry
+                    </h1>
+                    <p class="text-[11px] font-bold tracking-wider text-red-500 uppercase mt-0.5">
+                        PALEMBANG
+                    </p>
                 </div>
             </div>
             <button @click="sidebarOpen = false" class="md:hidden text-slate-400 hover:text-white">
@@ -122,162 +124,147 @@
         </div>
 
         <!-- Role Badge Indicator -->
-        <div class="px-4 py-3 mx-3 my-3 rounded-xl {{ $isAdmin ? 'bg-gradient-to-r from-blue-900/40 to-indigo-900/30 border border-blue-500/30 text-blue-300' : 'bg-gradient-to-r from-purple-900/40 to-slate-800/40 border border-purple-500/30 text-purple-300' }} flex items-center justify-between shadow-inner">
-            <div class="flex items-center space-x-2">
-                <span class="w-2.5 h-2.5 rounded-full {{ $isAdmin ? 'bg-blue-400 animate-pulse' : 'bg-purple-400 ring-2 ring-purple-400/30' }}"></span>
-                <span class="text-xs font-semibold uppercase tracking-wider">
-                    {{ $isAdmin ? 'Admin Operasional' : 'Owner / Eksekutif' }}
-                </span>
+        <div class="px-4 pt-3 pb-1">
+            <div class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between {{ $isAdmin ? 'bg-red-950/40 border-red-800/50 text-red-300' : 'bg-amber-950/40 border-amber-800/50 text-amber-300' }}">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full {{ $isAdmin ? 'bg-red-500 animate-pulse' : 'bg-amber-500' }}"></span>
+                    <span>Peran: {{ $isAdmin ? 'Admin Operasional' : 'Owner' }}</span>
+                </div>
+                @if($isOwner)
+                    <span class="bg-amber-500 text-slate-900 text-[9px] font-bold px-1.5 py-0.5 rounded">
+                        Hanya Pantau
+                    </span>
+                @endif
             </div>
-            @if($isOwner)
-                <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full font-medium">Hanya Lihat</span>
-            @endif
         </div>
 
         <!-- Navigation Links -->
-        <div class="flex-1 overflow-y-auto px-3 py-2 space-y-6">
+        <div class="flex-1 overflow-y-auto px-4 py-3 space-y-5">
             
             @if($isAdmin)
-                <!-- ================= ADMIN MENU ================= -->
+                <!-- ================= NAVIGASI GUDANG ================= -->
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Menu Utama</div>
-                    <ul class="space-y-1">
-                        <li>
-                            <a href="{{ route('admin.dashboard') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span>Dashboard Admin</span>
-                            </a>
-                        </li>
-                    </ul>
+                    <p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-2 px-3">
+                        NAVIGASI GUDANG
+                    </p>
+                    <div class="space-y-1">
+                        <a href="{{ route('admin.dashboard') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="layout-dashboard" class="w-5 h-5 {{ request()->routeIs('admin.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a href="{{ route('barang.index') }}" 
+                           class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('barang.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="boxes" class="w-5 h-5 {{ request()->routeIs('barang.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                                <span>Data Barang</span>
+                            </div>
+                            @if($criticalCount > 0)
+                                <span class="px-1.5 py-0.2 text-[10px] font-bold rounded bg-red-500/20 text-red-300 border border-red-500/40">
+                                    {{ $criticalCount }}
+                                </span>
+                            @endif
+                        </a>
+
+                        <a href="{{ route('stok-masuk.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('stok-masuk.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="arrow-down-to-line" class="w-5 h-5 text-emerald-400"></i>
+                            <span>Stok Masuk</span>
+                        </a>
+
+                        <a href="{{ route('stok-keluar.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('stok-keluar.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="arrow-up-from-line" class="w-5 h-5 text-amber-400"></i>
+                            <span>Stok Keluar</span>
+                        </a>
+
+                        <a href="{{ route('riwayat-stok.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('riwayat-stok.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="history" class="w-5 h-5 {{ request()->routeIs('riwayat-stok.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Riwayat Stok</span>
+                        </a>
+
+                        <a href="{{ route('laporan.persediaan') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.persediaan*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="file-bar-chart" class="w-5 h-5 {{ request()->routeIs('laporan.persediaan*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Laporan</span>
+                        </a>
+                    </div>
                 </div>
 
+                <!-- ================= MASTER DATA & SISTEM ================= -->
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Master Data</div>
-                    <ul class="space-y-1">
-                        <li>
-                            <a href="{{ route('barang.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('barang.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="package" class="w-4 h-4 {{ request()->routeIs('barang.*') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span class="flex-1">Master Barang</span>
-                                @if($criticalCount > 0)
-                                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-500/20 text-red-300 border border-red-500/30">
-                                        {{ $criticalCount }}
-                                    </span>
-                                @endif
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('pemasok.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('pemasok.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="truck" class="w-4 h-4 {{ request()->routeIs('pemasok.*') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span>Data Pemasok</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('pelanggan.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('pelanggan.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="users" class="w-4 h-4 {{ request()->routeIs('pelanggan.*') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span>Data Pelanggan</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                    <p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-2 px-3">
+                        MASTER DATA & PENGATURAN
+                    </p>
+                    <div class="space-y-1">
+                        <a href="{{ route('pemasok.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('pemasok.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="truck" class="w-5 h-5 {{ request()->routeIs('pemasok.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Data Pemasok</span>
+                        </a>
 
-                <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Transaksi Mutasi</div>
-                    <ul class="space-y-1">
-                        <li>
-                            <a href="{{ route('stok-masuk.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('stok-masuk.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i>
-                                <span>Stok Masuk</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('stok-keluar.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('stok-keluar.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-amber-400"></i>
-                                <span>Stok Keluar</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                        <a href="{{ route('pelanggan.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('pelanggan.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="users" class="w-5 h-5 {{ request()->routeIs('pelanggan.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Data Pelanggan</span>
+                        </a>
 
-                <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Audit & Laporan</div>
-                    <ul class="space-y-1">
-                        <li>
-                            <a href="{{ route('riwayat-stok.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('riwayat-stok.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="history" class="w-4 h-4 {{ request()->routeIs('riwayat-stok.*') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span>Riwayat Mutasi Stok</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('laporan.persediaan') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('laporan.persediaan*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="file-spreadsheet" class="w-4 h-4 {{ request()->routeIs('laporan.persediaan*') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span>Laporan Persediaan</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('users.index') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('users.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
-                                <span>Kelola Pengguna</span>
-                            </a>
-                        </li>
-                    </ul>
+                        <a href="{{ route('users.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="settings" class="w-5 h-5 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Pengaturan Akun</span>
+                        </a>
+                    </div>
                 </div>
             @endif
 
             @if($isOwner)
-                <!-- ================= OWNER MENU ================= -->
+                <!-- ================= OTORITAS & SISTEM (OWNER) ================= -->
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Panel Eksekutif</div>
-                    <ul class="space-y-1">
-                        <li>
-                            <a href="{{ route('owner.dashboard') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('owner.dashboard') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="pie-chart" class="w-4 h-4 text-purple-300"></i>
-                                <span>Pemantauan Owner</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('laporan.persediaan') }}" 
-                               class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('laporan.persediaan*') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-semibold' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
-                                <i data-lucide="clipboard-list" class="w-4 h-4 text-purple-300"></i>
-                                <span>Laporan Persediaan</span>
-                            </a>
-                        </li>
-                    </ul>
+                    <p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-2 px-3">
+                        OTORITAS & SISTEM
+                    </p>
+                    <div class="space-y-1">
+                        <a href="{{ route('owner.dashboard') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('owner.dashboard') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-red-400"></i>
+                            <span>Pemantauan Owner</span>
+                        </a>
+
+                        <a href="{{ route('laporan.persediaan') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.persediaan*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="file-bar-chart" class="w-5 h-5 text-red-400"></i>
+                            <span>Laporan Persediaan</span>
+                        </a>
+                    </div>
                 </div>
 
-                <div class="px-3 py-4 rounded-xl bg-slate-800/60 border border-slate-700/60 text-xs text-slate-400 leading-relaxed">
-                    <div class="flex items-center space-x-2 text-purple-300 font-semibold mb-1">
-                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                        <span>Akses Eksekutif</span>
+                <div class="px-3 py-3 rounded-xl bg-[#24272d]/70 border border-[#2d3139] text-xs text-slate-400 leading-relaxed">
+                    <div class="flex items-center space-x-2 text-amber-400 font-semibold mb-1">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Akses Terkunci</span>
                     </div>
-                    Sesuai SOP, akun Owner memiliki izin pengawasan dan evaluasi laporan secara read-only tanpa hak manipulasi stok operasional.
+                    Akun Owner hanya dapat mengakses menu Pemantauan Owner dan Laporan. Hak akses operasional dimatikan.
                 </div>
             @endif
 
         </div>
 
         <!-- User Profile & Session Footer -->
-        <div class="p-3 border-t border-slate-800 bg-slate-950/40">
+        <div class="p-3 border-t border-[#2d3139] bg-[#141518]">
             <div class="flex items-center space-x-3 px-2 py-2">
-                <div class="w-9 h-9 rounded-full {{ $isAdmin ? 'bg-blue-600 ring-2 ring-blue-400/40' : 'bg-purple-600 ring-2 ring-purple-400/40' }} flex items-center justify-center font-bold text-white text-sm shadow">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-red-800 ring-2 ring-red-500/30 flex items-center justify-center font-bold text-white text-sm shadow">
                     {{ substr($user->name ?? 'U', 0, 1) }}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-sm font-semibold text-white truncate">{{ $user->name ?? 'Pengguna' }}</p>
-                    <p class="text-[11px] text-slate-400 truncate">{{ session('active_shift', 'Shift Kerja Aktif') }}</p>
+                    <p class="text-[11px] text-slate-400 truncate">{{ session('active_shift', 'Shift Pagi Aktif') }}</p>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" title="Keluar dari sistem" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors">
+                    <button type="submit" title="Keluar dari sistem" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-[#24272d] transition-colors">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </form>
@@ -291,7 +278,7 @@
         <!-- Top App Bar -->
         <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs px-4 sm:px-8 py-3.5 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <h2 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                     @yield('header_title', 'Sistem Informasi Manajemen Stok Barang')
                 </h2>
                 @yield('header_badge')
@@ -299,7 +286,7 @@
 
             <div class="flex items-center space-x-3 sm:space-x-4">
                 <!-- Shift Pill -->
-                <div class="hidden lg:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600">
+                <div class="hidden lg:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
                     <span>{{ session('active_shift', 'Shift Pagi (08:00 - 17:00 WIB)') }}</span>
                 </div>
@@ -318,7 +305,7 @@
                         <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Peringatan Stok</span>
                             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-                                {{ $criticalCount }} Perlu Perhatian
+                                {{ $criticalCount }} Perlu Restock
                             </span>
                         </div>
                         <div class="max-h-60 overflow-y-auto divide-y divide-slate-50">
@@ -343,7 +330,7 @@
                         </div>
                         @if($isAdmin)
                             <div class="px-4 py-2 border-t border-slate-100 text-center">
-                                <a href="{{ route('barang.index', ['status' => 'Kritis']) }}" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
+                                <a href="{{ route('barang.index', ['status' => 'Kritis']) }}" class="text-xs font-semibold text-red-600 hover:text-red-700">
                                     Lihat Semua Barang Kritis &rarr;
                                 </a>
                             </div>
@@ -353,7 +340,7 @@
 
                 <!-- User Quick Info -->
                 <div class="flex items-center space-x-2.5 pl-3 border-l border-slate-200">
-                    <div class="w-8 h-8 rounded-full {{ $isAdmin ? 'bg-blue-600' : 'bg-purple-600' }} text-white font-bold text-xs flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-red-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                         {{ substr($user->name ?? 'U', 0, 1) }}
                     </div>
                     <div class="hidden sm:block text-left">

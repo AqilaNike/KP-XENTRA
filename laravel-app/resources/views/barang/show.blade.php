@@ -28,7 +28,7 @@
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
             <div class="flex-1">
                 <div class="flex items-center space-x-3 mb-2">
-                    <span class="font-mono text-sm font-extrabold px-3 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="font-mono text-sm font-extrabold px-3 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200">
                         {{ $barang->kode_barang }}
                     </span>
                     <span class="text-xs px-2.5 py-1 rounded-full font-bold {{ $barang->status_badge['class'] }}">

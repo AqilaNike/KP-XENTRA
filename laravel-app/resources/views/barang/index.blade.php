@@ -79,7 +79,7 @@
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('barang.create') }}" 
-                   class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all">
+                   class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Tambah Barang</span>
                 </a>
@@ -128,8 +128,8 @@
                             $badge = $b->status_badge;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 sm:px-6 font-mono font-bold text-xs text-blue-700">
-                                {{ $b->kode_barang }}
+                            <td class="py-3.5 px-4 sm:px-6 font-mono font-bold text-xs text-slate-900">
+                                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{{ $b->kode_barang }}</span>
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-slate-800">{{ $b->nama_barang }}</div>

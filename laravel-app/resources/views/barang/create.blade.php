@@ -121,7 +121,7 @@
                     Batal
                 </a>
                 <button type="submit" 
-                        class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md shadow-blue-600/30 flex items-center space-x-2">
+                        class="px-6 py-2.5 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white text-sm font-bold shadow-md shadow-red-600/30 flex items-center space-x-2">
                     <i data-lucide="check" class="w-4 h-4"></i>
                     <span>Simpan Master Barang</span>
                 </button>

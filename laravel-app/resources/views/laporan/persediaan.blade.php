@@ -25,10 +25,10 @@
     <!-- 4 KPI Valuasi Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <!-- Card 1: Valuasi Persediaan Total -->
-        <div class="bg-gradient-to-tr from-slate-900 via-blue-950 to-indigo-900 rounded-2xl p-5 text-white shadow-md border border-blue-800/40">
+        <div class="bg-gradient-to-br from-[#181a1e] via-[#1f2229] to-[#121317] rounded-2xl p-5 text-white shadow-md border border-[#2d3139]">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Total Valuasi Aset Stok</span>
-                <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-cyan-300 flex items-center justify-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-red-400">Total Valuasi Aset Stok</span>
+                <div class="w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center">
                     <i data-lucide="coins" class="w-4 h-4"></i>
                 </div>
             </div>
@@ -37,7 +37,7 @@
                     Rp {{ number_format($totalValuasi, 0, ',', '.') }}
                 </span>
             </div>
-            <p class="text-[11px] text-slate-300 mt-2">Dihitung dari Stok Fisik &times; Harga Satuan</p>
+            <p class="text-[11px] text-slate-400 mt-2">Dihitung dari Stok Fisik &times; Harga Satuan</p>
         </div>
 
         <!-- Card 2: Total Unit Fisik -->
@@ -137,7 +137,7 @@
                     <span>Ekspor Excel</span>
                 </a>
                 <a href="{{ route('laporan.persediaan.pdf', ['kategori' => $kategori, 'status' => $status]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-rose-600/30 transition-all">
+                   class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak PDF Resmi</span>
                 </a>
@@ -171,7 +171,9 @@
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="py-3.5 px-4 sm:px-6 text-slate-400 text-xs">{{ $idx + 1 }}</td>
-                            <td class="py-3.5 px-4 font-mono font-bold text-xs text-blue-700">{{ $b->kode_barang }}</td>
+                            <td class="py-3.5 px-4 font-mono font-bold text-xs text-slate-800">
+                                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{{ $b->kode_barang }}</span>
+                            </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-slate-800">{{ $b->nama_barang }}</div>
                                 <div class="text-[11px] text-slate-400">Satuan: {{ $b->satuan }}</div>
@@ -219,7 +221,7 @@
                             {{ number_format($totalUnit) }}
                         </td>
                         <td colspan="3"></td>
-                        <td class="py-3.5 px-4 sm:px-6 text-right font-mono text-base font-extrabold text-blue-900">
+                        <td class="py-3.5 px-4 sm:px-6 text-right font-mono text-base font-extrabold text-red-700">
                             Rp {{ number_format($totalValuasi, 0, ',', '.') }}
                         </td>
                     </tr>
