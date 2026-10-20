@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\StokKeluar;
+use App\Models\DetailStokKeluar;
+use App\Models\Barang;
+use App\Models\Pelanggan;
+use App\Models\RiwayatStok;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
+class StokKeluarController extends Controller
+{
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        $query = StokKeluar::with(['pelanggan', 'user', 'details.barang'])
+            ->orderBy('tanggal_keluar', 'desc')
+            ->orderBy('created_at', 'desc');
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_keluar', 'like', "%{$search}%")
+                  ->orWhere('keterangan', 'like', "%{$search}%")
+                  ->orWhereHas('pelanggan', fn($p) => $p->where('nama_pelanggan', 'like', "%{$search}%"))
+                  ->orWhereHas('details.barang', fn($b) => $b->where('nama_barang', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($startDate) {
+            $query->whereDate('tanggal_keluar', '>=', $startDate);
+        }
+
+        if ($endDate) {
+            $query->whereDate('tanggal_keluar', '<=', $endDate);
+        }
+
+        $transaksi = $query->paginate(15)->withQueryString();
+
+        $totalKeluarBulanIni = DetailStokKeluar::whereHas('stokKeluar', function ($q) {
+            $q->whereMonth('tanggal_keluar', now()->month)
+              ->whereYear('tanggal_keluar', now()->year);
+        })->sum('jumlah');
+
+        $totalFakturBulanIni = StokKeluar::whereMonth('tanggal_keluar', now()->month)
+            ->whereYear('tanggal_keluar', now()->year)
+            ->count();
+
+        return view('stok-keluar.index', compact(
+            'transaksi',
+            'search',
+            'startDate',
+            'endDate',
+            'totalKeluarBulanIni',
+            'totalFakturBulanIni'
+        ));
+    }
+
+    public function create()
+    {
+        $prefix = 'KLR-' . date('Ymd') . '-';
+        $todayCount = StokKeluar::whereDate('created_at', today())->count();
+        $kodeKeluar = $prefix . str_pad($todayCount + 1, 3, '0', STR_PAD_LEFT);
+
+        while (StokKeluar::where('kode_keluar', $kodeKeluar)->exists()) {
+            $todayCount++;
+            $kodeKeluar = $prefix . str_pad($todayCount + 1, 3, '0', STR_PAD_LEFT);
+        }
+
+        $barangList = Barang::orderBy('nama_barang', 'asc')->get();
+        $pelangganList = Pelanggan::orderBy('nama_pelanggan', 'asc')->get();
+
+        return view('stok-keluar.create', compact('kodeKeluar', 'barangList', 'pelangganList'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'kode_keluar' => 'required|unique:stok_keluar,kode_keluar',
+            'kode_pelanggan' => 'required|exists:pelanggan,kode_pelanggan',
+            'tanggal_keluar' => 'required|date',
+            'keterangan' => 'nullable|string|max:255',
+            'items' => 'required|array|min:1',
+            'items.*.kode_barang' => 'required|exists:barang,kode_barang',
+            'items.*.jumlah' => 'required|integer|min:1',
+        ]);
+
+        $items = $request->items;
+
+        // 1. Validasi Pra-Cek Kecukupan Stok untuk Seluruh Barang
+        foreach ($items as $item) {
+            $barang = Barang::where('kode_barang', $item['kode_barang'])->first();
+            $jumlah = (int) $item['jumlah'];
+
+            if ($barang->stok < $jumlah) {
+                return back()->withInput()->with('error', "Stok tidak mencukupi untuk [{$barang->kode_barang}] {$barang->nama_barang}! Stok tersedia: {$barang->stok} {$barang->satuan}, Jumlah diminta: {$jumlah} {$barang->satuan}. Transaksi dibatalkan.");
+            }
+        }
+
+        // 2. Eksekusi Transaksi Database Atomik
+        DB::transaction(function () use ($request, $items) {
+            $stokKeluar = StokKeluar::create([
+                'kode_keluar' => $request->kode_keluar,
+                'kode_pelanggan' => $request->kode_pelanggan,
+                'kode_user' => Auth::id() ?? 1,
+                'tanggal_keluar' => $request->tanggal_keluar,
+                'keterangan' => $request->keterangan ?? 'Pengeluaran stok barang',
+            ]);
+
+            $detailIndex = 1;
+            foreach ($items as $item) {
+                $barang = Barang::where('kode_barang', $item['kode_barang'])->lockForUpdate()->first();
+                $jumlah = (int) $item['jumlah'];
+
+                // Validasi ulang dengan lock
+                if ($barang->stok < $jumlah) {
+                    throw new \Exception("Stok tidak mencukupi untuk [{$barang->kode_barang}] {$barang->nama_barang}! Stok saat ini: {$barang->stok}, diminta: {$jumlah}.");
+                }
+
+                $oldStok = $barang->stok;
+                $newStok = $oldStok - $jumlah;
+
+                // A. Detail Stok Keluar
+                $kodeDetail = 'DTL-' . date('Ymd') . '-' . str_pad($stokKeluar->id, 3, '0', STR_PAD_LEFT) . '-' . $detailIndex;
+                DetailStokKeluar::create([
+                    'kode_detail' => $kodeDetail,
+                    'kode_keluar' => $stokKeluar->kode_keluar,
+                    'kode_barang' => $barang->kode_barang,
+                    'jumlah' => $jumlah,
+                ]);
+
+                // B. Kurangi Stok Fisik Barang
+                $barang->update(['stok' => $newStok]);
+
+                // C. Catat Log Audit Trail Mutasi
+                RiwayatStok::create([
+                    'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4)),
+                    'kode_barang' => $barang->kode_barang,
+                    'kode_user' => Auth::id() ?? 1,
+                    'jenis_transaksi' => 'Keluar',
+                    'jumlah' => $jumlah,
+                    'stok_sebelum' => $oldStok,
+                    'stok_sesudah' => $newStok,
+                    'tanggal' => now(),
+                    'keterangan' => "Pengeluaran [{$stokKeluar->kode_keluar}] ke {$stokKeluar->kode_pelanggan}: " . ($stokKeluar->keterangan ?? '-'),
+                ]);
+
+                $detailIndex++;
+            }
+        });
+
+        return redirect()->route('stok-keluar.index')
+            ->with('success', 'Transaksi pengeluaran stok [' . $request->kode_keluar . '] berhasil diproses dan stok telah diperbarui.');
+    }
+
+    public function show($id)
+    {
+        $keluar = StokKeluar::where('kode_keluar', $id)->orWhere('id', $id)
+            ->with(['pelanggan', 'user', 'details.barang'])
+            ->firstOrFail();
+
+        return view('stok-keluar.show', compact('keluar'));
+    }
+}

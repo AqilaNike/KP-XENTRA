@@ -1,0 +1,108 @@
+@extends('layouts.app')
+
+@section('title', 'Faktur Pengeluaran: ' . $keluar->kode_keluar)
+@section('header_title', 'Faktur Pengeluaran / Surat Jalan')
+
+@section('content')
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between">
+        <a href="{{ route('stok-keluar.index') }}" class="inline-flex items-center space-x-2 text-xs font-semibold text-slate-600 hover:text-amber-600">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Kembali ke Riwayat Pengeluaran</span>
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Cetak Surat Jalan</span>
+        </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+        <!-- Header -->
+        <div class="text-center border-b border-slate-200 pb-5">
+            <h2 class="text-base font-extrabold text-slate-800 tracking-tight">CV XENTRA MESIN LAUNDRY PALEMBANG</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Surat Jalan & Pengeluaran Stok Barang (Delivery Order)</p>
+            <div class="mt-3 inline-block font-mono text-sm font-bold px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg">
+                {{ $keluar->kode_keluar }}
+            </div>
+        </div>
+
+        <!-- Meta Details -->
+        <div class="grid grid-cols-2 gap-4 text-xs">
+            <div>
+                <span class="text-slate-400 block">Tujuan Pengiriman / Pelanggan:</span>
+                <span class="font-bold text-slate-800 text-sm block">{{ $keluar->pelanggan->nama_pelanggan ?? $keluar->kode_pelanggan }}</span>
+                <span class="text-slate-500 font-mono">{{ $keluar->kode_pelanggan }} &bull; {{ $keluar->pelanggan->kontak ?? '-' }}</span>
+                <p class="text-slate-600 mt-1">{{ $keluar->pelanggan->alamat ?? 'Palembang' }}</p>
+            </div>
+            <div class="text-right">
+                <span class="text-slate-400 block">Tanggal Pengeluaran:</span>
+                <span class="font-bold text-slate-800 text-sm block">{{ $keluar->tanggal_keluar ? $keluar->tanggal_keluar->format('d F Y') : '-' }}</span>
+                <span class="text-slate-500">Operator Penginput: {{ $keluar->user->name ?? 'Admin' }}</span>
+            </div>
+        </div>
+
+        <!-- Detail Items Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase text-[10px]">
+                    <tr>
+                        <th class="py-2.5 px-4" width="5%">No</th>
+                        <th class="py-2.5 px-4">Kode Barang</th>
+                        <th class="py-2.5 px-4">Nama Barang & Komponen</th>
+                        <th class="py-2.5 px-4 text-center">Satuan</th>
+                        <th class="py-2.5 px-4 text-right">Jumlah Dikeluarkan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach($keluar->details as $idx => $d)
+                        <tr>
+                            <td class="py-3 px-4 text-slate-400">{{ $idx + 1 }}</td>
+                            <td class="py-3 px-4 font-mono font-bold text-blue-700">{{ $d->kode_barang }}</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">{{ $d->barang->nama_barang ?? '-' }}</td>
+                            <td class="py-3 px-4 text-center text-slate-600">{{ $d->barang->satuan ?? 'Unit' }}</td>
+                            <td class="py-3 px-4 text-right font-mono font-bold text-amber-700 text-sm">
+                                -{{ $d->jumlah }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot class="bg-slate-50 font-bold">
+                    <tr>
+                        <td colspan="4" class="py-2.5 px-4 text-right text-slate-600">Total Unit Terkirim:</td>
+                        <td class="py-2.5 px-4 text-right font-mono text-amber-800 text-sm">
+                            {{ $keluar->details->sum('jumlah') }} Unit
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Keterangan -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="font-bold text-slate-700 block mb-1">Keterangan / Referensi Pengiriman:</span>
+            <p class="text-slate-600">{{ $keluar->keterangan ?? 'Tidak ada catatan khusus.' }}</p>
+        </div>
+
+        <!-- Signatures -->
+        <div class="pt-6 border-t border-slate-200 grid grid-cols-3 text-center text-xs">
+            <div>
+                <p class="text-slate-400">Penerima Barang,</p>
+                <br><br><br>
+                <p class="font-bold text-slate-800">( {{ $keluar->pelanggan->nama_pelanggan ?? 'Pelanggan' }} )</p>
+            </div>
+            <div>
+                <p class="text-slate-400">Sopir / Teknisi Pengantar,</p>
+                <br><br><br>
+                <p class="font-bold text-slate-800">( .............................. )</p>
+            </div>
+            <div>
+                <p class="text-slate-400">Admin Gudang CV Xentra,</p>
+                <br><br><br>
+                <p class="font-bold text-slate-800">( {{ $keluar->user->name ?? 'Budi Santoso' }} )</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+@endsection
