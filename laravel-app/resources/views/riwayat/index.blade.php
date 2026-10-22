@@ -108,30 +108,30 @@
     <!-- Data Table -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 sm:px-6">No. Log & Waktu</th>
-                        <th class="py-3.5 px-4">Barang / Komponen</th>
-                        <th class="py-3.5 px-4">Tipe Mutasi</th>
-                        <th class="py-3.5 px-4 text-center">Perubahan</th>
-                        <th class="py-3.5 px-4 text-center">Stok Sebelum &rarr; Sesudah</th>
-                        <th class="py-3.5 px-4">Operator</th>
-                        <th class="py-3.5 px-4 sm:px-6">Keterangan / Referensi</th>
+                        <th class="border border-gray-300 px-4 py-2">No. Log & Waktu</th>
+                        <th class="border border-gray-300 px-4 py-2">Barang / Komponen</th>
+                        <th class="border border-gray-300 px-4 py-2">Tipe Mutasi</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Perubahan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Stok Sebelum &rarr; Sesudah</th>
+                        <th class="border border-gray-300 px-4 py-2">Admin</th>
+                        <th class="border border-gray-300 px-4 py-2">Keterangan / Referensi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($logs as $log)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 sm:px-6">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-mono font-bold text-xs text-blue-700">{{ $log->kode_riwayat }}</div>
                                 <div class="text-[11px] text-slate-400 mt-0.5">{{ $log->tanggal ? $log->tanggal->format('d/m/Y H:i:s') : '-' }}</div>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-bold text-slate-800">{{ $log->barang->nama_barang ?? $log->kode_barang }}</div>
                                 <div class="text-xs text-slate-400 font-mono">{{ $log->kode_barang }} &bull; {{ $log->barang->satuan ?? 'Unit' }}</div>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 @if($log->jenis_transaksi === 'Masuk')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                                         <i data-lucide="arrow-down-left" class="w-3 h-3 mr-1"></i> Masuk
@@ -146,24 +146,24 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 text-center font-mono font-extrabold {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($log->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-blue-600') }}">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono font-extrabold {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($log->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-blue-600') }}">
                                 {{ $log->jenis_transaksi === 'Keluar' ? '-' : '+' }}{{ $log->jumlah }} {{ $log->barang->satuan ?? 'Unit' }}
                             </td>
-                            <td class="py-3.5 px-4 text-center font-mono text-xs">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono text-xs">
                                 <span class="text-slate-400">{{ $log->stok_sebelum }}</span>
                                 <span class="text-slate-300 mx-1">&rarr;</span>
                                 <span class="font-bold text-slate-800 text-sm">{{ $log->stok_sesudah }}</span>
                             </td>
-                            <td class="py-3.5 px-4 text-xs font-medium text-slate-700">
+                            <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700">
                                 {{ $log->user->name ?? 'Admin' }}
                             </td>
-                            <td class="py-3.5 px-4 sm:px-6 text-xs text-slate-600 max-w-sm truncate">
+                            <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600 max-w-sm truncate">
                                 {{ $log->keterangan ?? '-' }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400">
+                            <td colspan="7" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 <i data-lucide="file-x" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
                                 Tidak ada log audit trail yang memenuhi kriteria pencarian.
                             </td>

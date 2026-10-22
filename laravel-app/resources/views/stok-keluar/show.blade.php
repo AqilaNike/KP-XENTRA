@@ -38,30 +38,30 @@
             <div class="text-right">
                 <span class="text-slate-400 block">Tanggal Pengeluaran:</span>
                 <span class="font-bold text-slate-800 text-sm block">{{ $keluar->tanggal_keluar ? $keluar->tanggal_keluar->format('d F Y') : '-' }}</span>
-                <span class="text-slate-500">Operator Penginput: {{ $keluar->user->name ?? 'Admin' }}</span>
+                <span class="text-slate-500">Admin Penginput: {{ $keluar->user->name ?? 'Admin' }}</span>
             </div>
         </div>
 
         <!-- Detail Items Table -->
         <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase text-[10px]">
+            <table class="w-full text-left text-xs border-collapse border border-gray-400">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
                     <tr>
-                        <th class="py-2.5 px-4" width="5%">No</th>
-                        <th class="py-2.5 px-4">Kode Barang</th>
-                        <th class="py-2.5 px-4">Nama Barang & Komponen</th>
-                        <th class="py-2.5 px-4 text-center">Satuan</th>
-                        <th class="py-2.5 px-4 text-right">Jumlah Dikeluarkan</th>
+                        <th class="border border-gray-300 px-4 py-2" width="5%">No</th>
+                        <th class="border border-gray-300 px-4 py-2">Kode Barang</th>
+                        <th class="border border-gray-300 px-4 py-2">Nama Barang & Komponen</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Satuan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-right">Jumlah Dikeluarkan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach($keluar->details as $idx => $d)
                         <tr>
-                            <td class="py-3 px-4 text-slate-400">{{ $idx + 1 }}</td>
-                            <td class="py-3 px-4 font-mono font-bold text-blue-700">{{ $d->kode_barang }}</td>
-                            <td class="py-3 px-4 font-semibold text-slate-800">{{ $d->barang->nama_barang ?? '-' }}</td>
-                            <td class="py-3 px-4 text-center text-slate-600">{{ $d->barang->satuan ?? 'Unit' }}</td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-amber-700 text-sm">
+                            <td class="border border-gray-300 px-4 py-2 text-slate-400">{{ $idx + 1 }}</td>
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-blue-700">{{ $d->kode_barang }}</td>
+                            <td class="border border-gray-300 px-4 py-2 font-semibold text-slate-800">{{ $d->barang->nama_barang ?? '-' }}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-center text-slate-600">{{ $d->barang->satuan ?? 'Unit' }}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-right font-mono font-bold text-amber-700 text-sm">
                                 -{{ $d->jumlah }}
                             </td>
                         </tr>
@@ -69,8 +69,8 @@
                 </tbody>
                 <tfoot class="bg-slate-50 font-bold">
                     <tr>
-                        <td colspan="4" class="py-2.5 px-4 text-right text-slate-600">Total Unit Terkirim:</td>
-                        <td class="py-2.5 px-4 text-right font-mono text-amber-800 text-sm">
+                        <td colspan="4" class="border border-gray-300 px-4 py-2 text-right text-slate-600">Total Unit Terkirim:</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-amber-800 text-sm">
                             {{ $keluar->details->sum('jumlah') }} Unit
                         </td>
                     </tr>

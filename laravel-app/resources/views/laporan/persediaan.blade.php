@@ -149,18 +149,18 @@
     <!-- Data Table of Inventory Valuation -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 sm:px-6" width="4%">No</th>
-                        <th class="py-3.5 px-4">Kode</th>
-                        <th class="py-3.5 px-4">Nama Barang & Komponen</th>
-                        <th class="py-3.5 px-4">Kategori</th>
-                        <th class="py-3.5 px-4 text-center">Stok Fisik</th>
-                        <th class="py-3.5 px-4 text-center">Batas Min.</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-right">Harga Satuan</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-right">Estimasi Nilai Persediaan</th>
+                        <th class="border border-gray-300 px-4 py-2" width="4%">No</th>
+                        <th class="border border-gray-300 px-4 py-2">Kode</th>
+                        <th class="border border-gray-300 px-4 py-2">Nama Barang & Komponen</th>
+                        <th class="border border-gray-300 px-4 py-2">Kategori</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Stok Fisik</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Batas Min.</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
+                        <th class="border border-gray-300 px-4 py-2 text-right">Harga Satuan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-right">Estimasi Nilai Persediaan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -170,43 +170,43 @@
                             $estimasi = $b->stok * $b->harga;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 sm:px-6 text-slate-400 text-xs">{{ $idx + 1 }}</td>
-                            <td class="py-3.5 px-4 font-mono font-bold text-xs text-slate-800">
+                            <td class="border border-gray-300 px-4 py-2 text-slate-400 text-xs">{{ $idx + 1 }}</td>
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-slate-800">
                                 <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{{ $b->kode_barang }}</span>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-bold text-slate-800">{{ $b->nama_barang }}</div>
                                 <div class="text-[11px] text-slate-400">Satuan: {{ $b->satuan }}</div>
                             </td>
-                            <td class="py-3.5 px-4 text-xs text-slate-600">
+                            <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600">
                                 <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/60 font-medium">
                                     {{ $b->kategori }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <span class="font-bold font-mono text-base {{ $b->status_stok === 'Kritis' ? 'text-red-600' : ($b->status_stok === 'Menipis' ? 'text-amber-600' : 'text-slate-800') }}">
                                     {{ $b->stok }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-500">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono text-xs text-slate-500">
                                 {{ $b->batas_minimum }}
                             </td>
-                            <td class="py-3.5 px-4 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badge['class'] }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-700">
+                            <td class="border border-gray-300 px-4 py-2 text-right font-mono text-xs text-slate-700">
                                 Rp {{ number_format($b->harga, 0, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 sm:px-6 text-right font-mono font-bold text-slate-900 text-xs sm:text-sm">
+                            <td class="border border-gray-300 px-4 py-2 text-right font-mono font-bold text-slate-900 text-xs sm:text-sm">
                                 Rp {{ number_format($estimasi, 0, ',', '.') }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-12 text-center text-slate-400">
+                            <td colspan="9" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 Tidak ada data persediaan barang yang sesuai.
                             </td>
                         </tr>
@@ -214,14 +214,14 @@
                 </tbody>
                 <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
                     <tr>
-                        <td colspan="4" class="py-3.5 px-4 sm:px-6 text-right text-slate-700 uppercase text-xs">
+                        <td colspan="4" class="border border-gray-300 px-4 py-2 text-right text-slate-700 uppercase text-xs">
                             Total Keseluruhan Valuasi Persediaan:
                         </td>
-                        <td class="py-3.5 px-4 text-center font-mono text-slate-900 text-sm">
+                        <td class="border border-gray-300 px-4 py-2 text-center font-mono text-slate-900 text-sm">
                             {{ number_format($totalUnit) }}
                         </td>
-                        <td colspan="3"></td>
-                        <td class="py-3.5 px-4 sm:px-6 text-right font-mono text-base font-extrabold text-red-700">
+                        <td colspan="3" class="border border-gray-300 px-4 py-2"></td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-base font-extrabold text-red-700">
                             Rp {{ number_format($totalValuasi, 0, ',', '.') }}
                         </td>
                     </tr>

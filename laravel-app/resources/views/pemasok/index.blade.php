@@ -33,38 +33,38 @@
     <!-- Table -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 sm:px-6">Kode Pemasok</th>
-                        <th class="py-3.5 px-4">Nama Perusahaan / Pemasok</th>
-                        <th class="py-3.5 px-4">Kontak / Telepon</th>
-                        <th class="py-3.5 px-4">Alamat Gudang / Kantor</th>
-                        <th class="py-3.5 px-4 text-center">Total Pengiriman</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-center">Aksi</th>
+                        <th class="border border-gray-300 px-4 py-2">Kode Pemasok</th>
+                        <th class="border border-gray-300 px-4 py-2">Nama Perusahaan / Pemasok</th>
+                        <th class="border border-gray-300 px-4 py-2">Kontak / Telepon</th>
+                        <th class="border border-gray-300 px-4 py-2">Alamat Gudang / Kantor</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Total Pengiriman</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($pemasokList as $p)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 sm:px-6 font-mono font-bold text-xs text-blue-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-blue-700">
                                 {{ $p->kode_pemasok }}
                             </td>
-                            <td class="py-3.5 px-4 font-bold text-slate-800">
+                            <td class="border border-gray-300 px-4 py-2 font-bold text-slate-800">
                                 {{ $p->nama_pemasok }}
                             </td>
-                            <td class="py-3.5 px-4 text-xs font-mono text-slate-600">
+                            <td class="border border-gray-300 px-4 py-2 text-xs font-mono text-slate-600">
                                 {{ $p->kontak ?? '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate">
+                            <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600 max-w-xs truncate">
                                 {{ $p->alamat ?? '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-center font-mono text-xs">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono text-xs">
                                 <span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">
                                     {{ $p->stok_masuk_count }} Faktur
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 sm:px-6 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <div class="inline-flex items-center space-x-1.5">
                                     <button @click="activePemasok = {
                                         kode: '{{ $p->kode_pemasok }}',
@@ -88,7 +88,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-slate-400">
+                            <td colspan="6" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 Tidak ada data pemasok yang ditemukan.
                             </td>
                         </tr>

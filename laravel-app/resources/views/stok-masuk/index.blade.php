@@ -82,44 +82,44 @@
     <!-- Table of Inbound Transactions -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 sm:px-6">No. Transaksi</th>
-                        <th class="py-3.5 px-4">Tanggal Masuk</th>
-                        <th class="py-3.5 px-4">Pemasok</th>
-                        <th class="py-3.5 px-4">Barang / Komponen</th>
-                        <th class="py-3.5 px-4 text-center">Jumlah Masuk</th>
-                        <th class="py-3.5 px-4">Operator</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-center">Aksi</th>
+                        <th class="border border-gray-300 px-4 py-2">No. Transaksi</th>
+                        <th class="border border-gray-300 px-4 py-2">Tanggal Masuk</th>
+                        <th class="border border-gray-300 px-4 py-2">Pemasok</th>
+                        <th class="border border-gray-300 px-4 py-2">Barang / Komponen</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Jumlah Masuk</th>
+                        <th class="border border-gray-300 px-4 py-2">Admin</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($transaksi as $item)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 sm:px-6 font-mono font-bold text-xs text-emerald-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-emerald-700">
                                 {{ $item->kode_masuk }}
                             </td>
-                            <td class="py-3.5 px-4 text-xs font-medium text-slate-700">
+                            <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700">
                                 {{ $item->tanggal_masuk ? $item->tanggal_masuk->format('d/m/Y') : '-' }}
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-bold text-slate-800 text-xs">{{ $item->pemasok->nama_pemasok ?? $item->kode_pemasok }}</div>
                                 <div class="text-[11px] text-slate-400 font-mono">{{ $item->kode_pemasok }}</div>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-bold text-slate-800">{{ $item->barang->nama_barang ?? $item->kode_barang }}</div>
                                 <div class="text-xs text-slate-400 font-mono">{{ $item->kode_barang }} &bull; {{ $item->barang->satuan ?? 'Unit' }}</div>
                             </td>
-                            <td class="py-3.5 px-4 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 font-mono">
                                     +{{ $item->jumlah }} {{ $item->barang->satuan ?? 'Unit' }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-xs text-slate-600">
+                            <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600">
                                 {{ $item->user->name ?? 'Admin' }}
                             </td>
-                            <td class="py-3.5 px-4 sm:px-6 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <a href="{{ route('stok-masuk.show', $item->kode_masuk) }}" 
                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-xs font-semibold transition-colors">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
@@ -129,7 +129,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400">
+                            <td colspan="7" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 <i data-lucide="inbox" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
                                 Belum ada data transaksi stok masuk yang tercatat.
                             </td>

@@ -50,20 +50,20 @@
 
     <!-- Table -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+        <table class="w-full text-left text-sm border-collapse border border-gray-400">
+            <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                    <th class="py-3.5 px-4 sm:px-6">Pengguna</th>
-                    <th class="py-3.5 px-4">Alamat Email</th>
-                    <th class="py-3.5 px-4 text-center">Peran (Role RBAC)</th>
-                    <th class="py-3.5 px-4">Terdaftar Pada</th>
-                    <th class="py-3.5 px-4 sm:px-6 text-center">Aksi</th>
+                    <th class="border border-gray-300 px-4 py-2">Pengguna</th>
+                    <th class="border border-gray-300 px-4 py-2">Alamat Email</th>
+                    <th class="border border-gray-300 px-4 py-2 text-center">Peran (Role RBAC)</th>
+                    <th class="border border-gray-300 px-4 py-2">Terdaftar Pada</th>
+                    <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @foreach($users as $u)
                     <tr class="hover:bg-slate-50/60 transition-colors">
-                        <td class="py-3.5 px-4 sm:px-6">
+                        <td class="border border-gray-300 px-4 py-2">
                             <div class="flex items-center space-x-3">
                                 <div class="w-9 h-9 rounded-full {{ $u->role === 'Admin' ? 'bg-blue-600' : 'bg-purple-600' }} text-white font-bold text-sm flex items-center justify-center">
                                     {{ substr($u->name, 0, 1) }}
@@ -76,10 +76,10 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="py-3.5 px-4 font-mono text-xs text-slate-600">
+                        <td class="border border-gray-300 px-4 py-2 font-mono text-xs text-slate-600">
                             {{ $u->email }}
                         </td>
-                        <td class="py-3.5 px-4 text-center">
+                        <td class="border border-gray-300 px-4 py-2 text-center">
                             @if($u->role === 'Admin')
                                 <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
                                     Admin Operasional
@@ -90,10 +90,10 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4 text-xs text-slate-500">
+                        <td class="border border-gray-300 px-4 py-2 text-xs text-slate-500">
                             {{ $u->created_at ? $u->created_at->format('d/m/Y') : '-' }}
                         </td>
-                        <td class="py-3.5 px-4 sm:px-6 text-center">
+                        <td class="border border-gray-300 px-4 py-2 text-center">
                             <div class="inline-flex items-center space-x-1.5">
                                 <button @click="activeUser = {
                                     id: {{ $u->id }},

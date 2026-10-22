@@ -102,7 +102,7 @@
                 <th width="8%">Tipe</th>
                 <th width="8%">Jumlah</th>
                 <th width="10%">Sebelum &rarr; Sesudah</th>
-                <th width="10%">Operator</th>
+                <th width="10%">Admin</th>
                 <th width="14%">Keterangan</th>
             </tr>
         </thead>

@@ -37,27 +37,27 @@
             <div class="text-right">
                 <span class="text-slate-400 block">Tanggal Penerimaan:</span>
                 <span class="font-bold text-slate-800 text-sm block">{{ $masuk->tanggal_masuk ? $masuk->tanggal_masuk->format('d F Y') : '-' }}</span>
-                <span class="text-slate-500">Operator: {{ $masuk->user->name ?? 'Admin' }}</span>
+                <span class="text-slate-500">Admin: {{ $masuk->user->name ?? 'Admin' }}</span>
             </div>
         </div>
 
         <!-- Item Detail Table -->
         <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase text-[10px]">
+            <table class="w-full text-left text-xs border-collapse border border-gray-400">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
                     <tr>
-                        <th class="py-2.5 px-4">Kode Barang</th>
-                        <th class="py-2.5 px-4">Nama Barang & Komponen</th>
-                        <th class="py-2.5 px-4 text-center">Satuan</th>
-                        <th class="py-2.5 px-4 text-right">Jumlah Masuk</th>
+                        <th class="border border-gray-300 px-4 py-2">Kode Barang</th>
+                        <th class="border border-gray-300 px-4 py-2">Nama Barang & Komponen</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Satuan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-right">Jumlah Masuk</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="py-3 px-4 font-mono font-bold text-blue-700">{{ $masuk->kode_barang }}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">{{ $masuk->barang->nama_barang ?? '-' }}</td>
-                        <td class="py-3 px-4 text-center text-slate-600">{{ $masuk->barang->satuan ?? 'Unit' }}</td>
-                        <td class="py-3 px-4 text-right font-mono font-bold text-emerald-700 text-sm">
+                        <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-blue-700">{{ $masuk->kode_barang }}</td>
+                        <td class="border border-gray-300 px-4 py-2 font-semibold text-slate-800">{{ $masuk->barang->nama_barang ?? '-' }}</td>
+                        <td class="border border-gray-300 px-4 py-2 text-center text-slate-600">{{ $masuk->barang->satuan ?? 'Unit' }}</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono font-bold text-emerald-700 text-sm">
                             +{{ $masuk->jumlah }}
                         </td>
                     </tr>

@@ -82,16 +82,16 @@
     <!-- Table of Outbound Transactions -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+                <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 sm:px-6">No. Transaksi</th>
-                        <th class="py-3.5 px-4">Tanggal Keluar</th>
-                        <th class="py-3.5 px-4">Pelanggan / Mitra</th>
-                        <th class="py-3.5 px-4">Item & Rincian</th>
-                        <th class="py-3.5 px-4 text-center">Total Unit</th>
-                        <th class="py-3.5 px-4">Operator</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-center">Aksi</th>
+                        <th class="border border-gray-300 px-4 py-2">No. Transaksi</th>
+                        <th class="border border-gray-300 px-4 py-2">Tanggal Keluar</th>
+                        <th class="border border-gray-300 px-4 py-2">Pelanggan / Mitra</th>
+                        <th class="border border-gray-300 px-4 py-2">Item & Rincian</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Total Unit</th>
+                        <th class="border border-gray-300 px-4 py-2">Admin</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -100,17 +100,17 @@
                             $totalQty = $item->details->sum('jumlah');
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 sm:px-6 font-mono font-bold text-xs text-amber-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-amber-700">
                                 {{ $item->kode_keluar }}
                             </td>
-                            <td class="py-3.5 px-4 text-xs font-medium text-slate-700">
+                            <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700">
                                 {{ $item->tanggal_keluar ? $item->tanggal_keluar->format('d/m/Y') : '-' }}
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-bold text-slate-800 text-xs">{{ $item->pelanggan->nama_pelanggan ?? $item->kode_pelanggan }}</div>
                                 <div class="text-[11px] text-slate-400 font-mono">{{ $item->kode_pelanggan }}</div>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 <div class="space-y-1">
                                     @foreach($item->details as $d)
                                         <div class="text-xs text-slate-700">
@@ -120,15 +120,15 @@
                                     @endforeach
                                 </div>
                             </td>
-                            <td class="py-3.5 px-4 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 font-mono">
                                     -{{ $totalQty }} Unit
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-xs text-slate-600">
+                            <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600">
                                 {{ $item->user->name ?? 'Admin' }}
                             </td>
-                            <td class="py-3.5 px-4 sm:px-6 text-center">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <a href="{{ route('stok-keluar.show', $item->kode_keluar) }}" 
                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 text-xs font-semibold transition-colors">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
@@ -138,7 +138,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400">
+                            <td colspan="7" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 <i data-lucide="inbox" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
                                 Belum ada data pengeluaran stok yang tercatat.
                             </td>

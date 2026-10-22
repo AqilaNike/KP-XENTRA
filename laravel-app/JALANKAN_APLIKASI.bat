@@ -6,8 +6,12 @@ echo =====================================================================
 echo    SISTEM INFORMASI MANAJEMEN STOK CV XENTRA MESIN LAUNDRY PALEMBANG
 echo =====================================================================
 echo.
-echo [1/2] Memeriksa instalasi PHP XAMPP...
-if exist "C:\xampp\php\php.exe" (
+echo [1/2] Memeriksa instalasi PHP...
+if exist "C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\php.exe" (
+    set PHP_CMD=C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\php.exe
+) else if exist "C:\xampp_new\php\php.exe" (
+    set PHP_CMD=C:\xampp_new\php\php.exe
+) else if exist "C:\xampp\php\php.exe" (
     set PHP_CMD=C:\xampp\php\php.exe
 ) else (
     set PHP_CMD=php

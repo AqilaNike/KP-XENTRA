@@ -75,28 +75,28 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-100">
+            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="py-3 px-4">Tanggal & Jam</th>
-                        <th class="py-3 px-4">No. Log</th>
-                        <th class="py-3 px-4">Jenis Transaksi</th>
-                        <th class="py-3 px-4 text-center">Perubahan</th>
-                        <th class="py-3 px-4 text-center">Stok Sebelum &rarr; Sesudah</th>
-                        <th class="py-3 px-4">Operator</th>
-                        <th class="py-3 px-4">Keterangan</th>
+                        <th class="border border-gray-300 px-4 py-2">Tanggal & Jam</th>
+                        <th class="border border-gray-300 px-4 py-2">No. Log</th>
+                        <th class="border border-gray-300 px-4 py-2">Jenis Transaksi</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Perubahan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Stok Sebelum &rarr; Sesudah</th>
+                        <th class="border border-gray-300 px-4 py-2">Admin</th>
+                        <th class="border border-gray-300 px-4 py-2">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($riwayat as $log)
                         <tr class="hover:bg-slate-50/60 text-xs">
-                            <td class="py-3 px-4 font-medium text-slate-600">
+                            <td class="border border-gray-300 px-4 py-2 font-medium text-slate-600">
                                 {{ $log->tanggal ? $log->tanggal->format('d/m/Y H:i') : '-' }}
                             </td>
-                            <td class="py-3 px-4 font-mono font-bold text-slate-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-slate-700">
                                 {{ $log->kode_riwayat }}
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="border border-gray-300 px-4 py-2">
                                 @if($log->jenis_transaksi === 'Masuk')
                                     <span class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">Masuk</span>
                                 @elseif($log->jenis_transaksi === 'Keluar')
@@ -105,22 +105,22 @@
                                     <span class="px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800">Penyesuaian</span>
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-center font-bold font-mono {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($log->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-blue-600') }}">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-bold font-mono {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($log->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-blue-600') }}">
                                 {{ $log->jenis_transaksi === 'Keluar' ? '-' : '+' }}{{ $log->jumlah }}
                             </td>
-                            <td class="py-3 px-4 text-center font-mono">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono">
                                 {{ $log->stok_sebelum }} &rarr; <strong>{{ $log->stok_sesudah }}</strong>
                             </td>
-                            <td class="py-3 px-4 text-slate-600">
+                            <td class="border border-gray-300 px-4 py-2 text-slate-600">
                                 {{ $log->user->name ?? 'Admin' }}
                             </td>
-                            <td class="py-3 px-4 text-slate-500">
+                            <td class="border border-gray-300 px-4 py-2 text-slate-500">
                                 {{ $log->keterangan ?? '-' }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-8 text-center text-slate-400">
+                            <td colspan="7" class="border border-gray-300 px-4 py-8 text-center text-slate-400">
                                 Belum ada catatan riwayat mutasi untuk barang ini.
                             </td>
                         </tr>
