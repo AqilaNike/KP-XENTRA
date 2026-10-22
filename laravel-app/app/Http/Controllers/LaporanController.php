@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Barang;
+use App\Models\RiwayatStok;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanPersediaanExport;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -101,5 +102,42 @@ class LaporanController extends Controller
 
         $filename = 'Laporan_Persediaan_CV_Xentra_' . date('Ymd_His') . '.xlsx';
         return Excel::download(new LaporanPersediaanExport($kategori, $status), $filename);
+    }
+
+    public function laporanTransaksiOwner(Request $request)
+    {
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $jenis = $request->input('jenis', 'all');
+
+        $query = RiwayatStok::with(['barang', 'user'])
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('created_at', 'desc');
+
+        if ($jenis && $jenis !== 'all') {
+            $query->where('jenis_transaksi', $jenis);
+        }
+
+        if ($startDate) {
+            $query->whereDate('tanggal', '>=', $startDate);
+        }
+
+        if ($endDate) {
+            $query->whereDate('tanggal', '<=', $endDate);
+        }
+
+        $transaksi = $query->paginate(20)->withQueryString();
+
+        $totalMasuk = RiwayatStok::where('jenis_transaksi', 'Masuk')->sum('jumlah');
+        $totalKeluar = RiwayatStok::where('jenis_transaksi', 'Keluar')->sum('jumlah');
+
+        return view('owner.laporan', compact(
+            'transaksi',
+            'startDate',
+            'endDate',
+            'jenis',
+            'totalMasuk',
+            'totalKeluar'
+        ));
     }
 }

@@ -111,15 +111,15 @@
             <table class="w-full text-sm border-collapse border border-gray-400">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Kode</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Nama Barang & Spesifikasi</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Kategori</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Satuan</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Harga Satuan (Rp)</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Stok Fisik</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Batas Min.</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Status Stok</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Aksi</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left">Kode</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left">Nama Barang & Spesifikasi</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left">Kategori</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left">Satuan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Harga Satuan (Rp)</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Stok Fisik</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Batas Min.</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Status Stok</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -128,42 +128,42 @@
                             $badge = $b->status_badge;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 text-right font-mono font-bold text-xs text-slate-900">
+                            <td class="border border-gray-300 px-4 py-2 text-left font-mono font-bold text-xs text-slate-900">
                                 <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{{ $b->kode_barang }}</span>
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right">
+                            <td class="border border-gray-300 px-4 py-2 text-left">
                                 <div class="font-bold text-slate-800">{{ $b->nama_barang }}</div>
                                 @if($b->spesifikasi)
-                                    <div class="text-xs text-slate-400 line-clamp-1 max-w-xs ml-auto">{{ $b->spesifikasi }}</div>
+                                    <div class="text-xs text-slate-400 line-clamp-1 max-w-xs">{{ $b->spesifikasi }}</div>
                                 @endif
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right">
+                            <td class="border border-gray-300 px-4 py-2 text-left">
                                 <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200/60">
                                     {{ $b->kategori }}
                                 </span>
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right text-slate-600 text-xs">
+                            <td class="border border-gray-300 px-4 py-2 text-left text-slate-600 text-xs">
                                 {{ $b->satuan }}
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right font-mono font-semibold text-slate-800">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono font-semibold text-slate-800">
                                 Rp {{ number_format($b->harga, 0, ',', '.') }}
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <span class="font-bold text-base font-mono {{ $b->status_stok === 'Kritis' ? 'text-red-600' : ($b->status_stok === 'Menipis' ? 'text-amber-600' : 'text-slate-800') }}">
                                     {{ $b->stok }}
                                 </span>
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right text-xs font-mono text-slate-500">
+                            <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono text-slate-500">
                                 {{ $b->batas_minimum }}
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
                                 <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold border {{ $badge['class'] }}">
                                     <span class="w-2 h-2 rounded-full {{ $badge['dot'] }} {{ $b->status_stok === 'Kritis' ? 'animate-ping' : '' }}"></span>
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right">
-                                <div class="inline-flex items-center justify-end space-x-1.5">
+                            <td class="border border-gray-300 px-4 py-2 text-center">
+                                <div class="inline-flex items-center justify-center space-x-1.5">
                                     <a href="{{ route('barang.show', $b->kode_barang) }}" 
                                        title="Lihat Detail & Mutasi"
                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-600 transition-colors">

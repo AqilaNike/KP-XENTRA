@@ -38,11 +38,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Laporan Persediaan - Bersama (Admin & Owner)
+    // Laporan Persediaan & Ekspor - Bersama (Admin & Owner)
     Route::middleware('role:Admin,Owner')->group(function () {
         Route::get('/laporan/persediaan', [LaporanController::class, 'persediaan'])->name('laporan.persediaan');
         Route::get('/laporan/persediaan/pdf', [LaporanController::class, 'cetakPdf'])->name('laporan.persediaan.pdf');
         Route::get('/laporan/persediaan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.persediaan.excel');
+        
+        // Ekspor Transaksi Mutasi (Admin & Owner)
+        Route::get('/riwayat-stok/export/pdf', [RiwayatStokController::class, 'exportPdf'])->name('riwayat-stok.export.pdf');
+        Route::get('/riwayat-stok/export/excel', [RiwayatStokController::class, 'exportExcel'])->name('riwayat-stok.export.excel');
     });
 
     // -------------------------------------------------------------
@@ -104,8 +108,6 @@ Route::middleware('auth')->group(function () {
     // -------------------------------------------------------------
     Route::middleware('role:Owner')->group(function () {
         Route::get('/owner/dashboard', [DashboardController::class, 'ownerDashboard'])->name('owner.dashboard');
-        Route::get('/owner/laporan', function () {
-            return redirect()->route('laporan.persediaan');
-        })->name('owner.laporan');
+        Route::get('/owner/laporan-transaksi', [LaporanController::class, 'laporanTransaksiOwner'])->name('owner.laporan');
     });
 });

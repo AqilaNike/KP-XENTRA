@@ -27,15 +27,16 @@
             </p>
         </div>
 
-        <div class="flex items-center space-x-3">
-            <div class="flex items-center space-x-2 px-3.5 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-xs font-semibold text-white shadow-sm w-fit">
-                <i data-lucide="eye" class="w-4 h-4 text-slate-300"></i>
-                <span>Hanya Lihat</span>
-            </div>
+        <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('laporan.persediaan') }}" 
-               class="inline-flex items-center space-x-2 px-4 py-2 bg-[#dc2626] hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/30 transition-colors">
+               class="inline-flex items-center space-x-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/20 transition-colors">
                 <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
-                <span>Buka Laporan</span>
+                <span>Lap. Persediaan</span>
+            </a>
+            <a href="{{ route('owner.laporan') }}" 
+               class="inline-flex items-center space-x-2 px-3.5 py-2 bg-[#dc2626] hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/30 transition-colors">
+                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                <span>Lap. Transaksi</span>
             </a>
         </div>
     </div>
