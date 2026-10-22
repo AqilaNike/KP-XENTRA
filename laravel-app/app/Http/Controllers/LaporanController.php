@@ -12,6 +12,76 @@ use Illuminate\Support\Facades\Auth;
 
 class LaporanController extends Controller
 {
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $kategori = $request->input('kategori');
+        $bulan = $request->input('bulan', 'Mei 2026');
+        $sort = $request->input('sort', 'desc');
+
+        $query = RiwayatStok::with(['barang', 'user'])
+            ->where('jenis_transaksi', 'Keluar');
+
+        $monthMap = [
+            'Mei 2026' => ['year' => 2026, 'month' => 5],
+            'April 2026' => ['year' => 2026, 'month' => 4],
+            'Maret 2026' => ['year' => 2026, 'month' => 3],
+            'Februari 2026' => ['year' => 2026, 'month' => 2],
+            'Januari 2026' => ['year' => 2026, 'month' => 1],
+            'Oktober 2026' => ['year' => 2026, 'month' => 10],
+        ];
+
+        if ($bulan && $bulan !== 'all' && isset($monthMap[$bulan])) {
+            $query->whereYear('tanggal', $monthMap[$bulan]['year'])
+                  ->whereMonth('tanggal', $monthMap[$bulan]['month']);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_riwayat', 'like', "%{$search}%")
+                  ->orWhere('keterangan', 'like', "%{$search}%")
+                  ->orWhere('kode_barang', 'like', "%{$search}%")
+                  ->orWhereHas('barang', function ($b) use ($search) {
+                      $b->where('nama_barang', 'like', "%{$search}%")
+                        ->orWhere('spesifikasi', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($kategori && $kategori !== 'all') {
+            $query->whereHas('barang', function ($b) use ($kategori) {
+                $b->where('kategori', $kategori);
+            });
+        }
+
+        if ($sort === 'asc') {
+            $query->orderBy('tanggal', 'asc')->orderBy('created_at', 'asc');
+        } else {
+            $query->orderBy('tanggal', 'desc')->orderBy('created_at', 'desc');
+        }
+
+        $pengeluaranList = $query->paginate(20)->withQueryString();
+
+        $totalKeluar = $query->sum('jumlah');
+        $totalTransaksi = $pengeluaranList->total();
+        $avgKeluar = $totalTransaksi > 0 ? round($totalKeluar / $totalTransaksi, 1) : 0;
+
+        $categories = Barang::select('kategori')->distinct()->pluck('kategori');
+
+        return view('laporan.index', compact(
+            'pengeluaranList',
+            'search',
+            'kategori',
+            'bulan',
+            'sort',
+            'totalKeluar',
+            'totalTransaksi',
+            'avgKeluar',
+            'categories'
+        ));
+    }
+
     public function persediaan(Request $request)
     {
         $search = $request->input('search');

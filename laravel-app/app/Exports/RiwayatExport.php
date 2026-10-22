@@ -53,7 +53,7 @@ class RiwayatExport implements FromCollection, WithHeadings, WithMapping, Should
             'Jumlah',
             'Stok Sebelum',
             'Stok Sesudah',
-            'Operator / User',
+            'Admin / User',
             'Keterangan / Referensi',
         ];
     }

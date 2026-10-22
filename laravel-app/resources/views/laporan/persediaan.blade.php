@@ -12,6 +12,37 @@
 @section('content')
 <div class="space-y-6">
 
+    <!-- Tab Navigasi Laporan (Deretan Tab Teks Horizontal) -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- Tab 1: Ringkasan Stok Terkini (Aktif) -->
+            <a href="{{ route('laporan.persediaan') }}" 
+               class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Ringkasan Stok Terkini</span>
+            </a>
+
+            <!-- Tab 2: History Pengeluaran per Bulan -->
+            <a href="{{ route('laporan.index') }}" 
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                <span>History Pengeluaran per Bulan</span>
+            </a>
+
+            <!-- Tab 3: Laporan Stok Masuk -->
+            <a href="{{ route('stok-masuk.index') }}" 
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all">
+                Laporan Stok Masuk
+            </a>
+
+            <!-- Tab 4: Laporan Stok Menipis -->
+            <a href="{{ route('laporan.persediaan', ['status' => 'Menipis']) }}" 
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all">
+                Laporan Stok Menipis
+            </a>
+        </div>
+    </div>
+
     @if($isOwner)
         <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-200 text-purple-900 flex items-start space-x-3 shadow-xs">
             <i data-lucide="shield-check" class="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5"></i>

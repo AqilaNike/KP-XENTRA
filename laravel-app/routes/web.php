@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
 
     // Laporan Persediaan & Ekspor - Bersama (Admin & Owner)
     Route::middleware('role:Admin,Owner')->group(function () {
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/persediaan', [LaporanController::class, 'persediaan'])->name('laporan.persediaan');
         Route::get('/laporan/persediaan/pdf', [LaporanController::class, 'cetakPdf'])->name('laporan.persediaan.pdf');
         Route::get('/laporan/persediaan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.persediaan.excel');
