@@ -91,8 +91,4 @@ class Barang extends Model
         return $this->hasMany(DetailStokKeluar::class, 'kode_barang', 'kode_barang');
     }
 
-    public function riwayatStok()
-    {
-        return $this->hasMany(RiwayatStok::class, 'kode_barang', 'kode_barang');
-    }
 }
