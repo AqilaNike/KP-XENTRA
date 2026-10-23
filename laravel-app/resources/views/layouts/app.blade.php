@@ -185,9 +185,9 @@
                             <span>Riwayat Stok</span>
                         </a>
 
-                        <a href="{{ route('laporan.persediaan') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.persediaan*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="file-bar-chart" class="w-5 h-5 {{ request()->routeIs('laporan.persediaan*') ? 'text-white' : 'text-slate-400' }}"></i>
+                        <a href="{{ route('laporan.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="file-bar-chart" class="w-5 h-5 {{ request()->routeIs('laporan.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Laporan</span>
                         </a>
                     </div>
@@ -233,10 +233,10 @@
                             <span>Pemantauan Owner</span>
                         </a>
 
-                        <a href="{{ route('laporan.persediaan') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.persediaan*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="file-bar-chart" class="w-5 h-5 text-red-400"></i>
-                            <span>Laporan Persediaan</span>
+                        <a href="{{ route('laporan.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="file-bar-chart" class="w-5 h-5 {{ request()->routeIs('laporan.*') ? 'text-white' : 'text-red-400' }}"></i>
+                            <span>Laporan Persediaan & Stok</span>
                         </a>
 
                         <a href="{{ route('owner.laporan') }}" 

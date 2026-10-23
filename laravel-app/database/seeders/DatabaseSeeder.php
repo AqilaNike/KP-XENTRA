@@ -353,5 +353,25 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // 7. Seed Riwayat Pengeluaran Tambahan Periode Mei 2026 (Audit Rekapitulasi - Total 695 Unit)
+        $meiLogs = [
+            ['kode_riwayat' => 'LOG-20260502-019', 'kode_barang' => 'BRG-005', 'jenis_transaksi' => 'Keluar', 'jumlah' => 250, 'stok_sebelum' => 300, 'stok_sesudah' => 50, 'tanggal' => '2026-05-02 09:15:00', 'keterangan' => 'Pengiriman Pasokan Bulanan Mitra Hotel Santika Premiere Palembang'],
+            ['kode_riwayat' => 'LOG-20260507-024', 'kode_barang' => 'BRG-009', 'jenis_transaksi' => 'Keluar', 'jumlah' => 40, 'stok_sebelum' => 70, 'stok_sesudah' => 30, 'tanggal' => '2026-05-07 11:30:00', 'keterangan' => 'Pergantian Sparepart Servis Rutin 10 Mesin Koin Laundry Plaju'],
+            ['kode_riwayat' => 'LOG-20260512-031', 'kode_barang' => 'BRG-006', 'jenis_transaksi' => 'Keluar', 'jumlah' => 15, 'stok_sebelum' => 22, 'stok_sesudah' => 7, 'tanggal' => '2026-05-12 14:00:00', 'keterangan' => 'Proyek Instalasi Jalur Distribusi Gas LPG Laundry Demang Lebar'],
+            ['kode_riwayat' => 'LOG-20260516-042', 'kode_barang' => 'BRG-004', 'jenis_transaksi' => 'Keluar', 'jumlah' => 35, 'stok_sebelum' => 52, 'stok_sesudah' => 17, 'tanggal' => '2026-05-16 10:45:00', 'keterangan' => 'Penggantian Katup & Pompa Pembuangan Mitra Sukarami'],
+            ['kode_riwayat' => 'LOG-20260521-055', 'kode_barang' => 'BRG-003', 'jenis_transaksi' => 'Keluar', 'jumlah' => 50, 'stok_sebelum' => 55, 'stok_sesudah' => 5, 'tanggal' => '2026-05-21 13:20:00', 'keterangan' => 'Distribusi Valve Inlet Spareparts Gudang Palembang'],
+            ['kode_riwayat' => 'LOG-20260524-063', 'kode_barang' => 'BRG-010', 'jenis_transaksi' => 'Keluar', 'jumlah' => 60, 'stok_sebelum' => 68, 'stok_sesudah' => 8, 'tanggal' => '2026-05-24 15:10:00', 'keterangan' => 'Restock Sabuk V-Belt Teknisi Servis Lapangan CV Xentra'],
+            ['kode_riwayat' => 'LOG-20260527-077', 'kode_barang' => 'BRG-005', 'jenis_transaksi' => 'Keluar', 'jumlah' => 240, 'stok_sebelum' => 290, 'stok_sesudah' => 50, 'tanggal' => '2026-05-27 16:30:00', 'keterangan' => 'Pengiriman Chemical Detergent Jerigen Batch 2 Mitra Klin Sukarami'],
+            ['kode_riwayat' => 'LOG-20260529-088', 'kode_barang' => 'BRG-001', 'jenis_transaksi' => 'Keluar', 'jumlah' => 3, 'stok_sebelum' => 16, 'stok_sesudah' => 13, 'tanggal' => '2026-05-29 11:00:00', 'keterangan' => 'Pengiriman & Setting Mesin Cuci Huebsch Komersial 15kg Baru'],
+            ['kode_riwayat' => 'LOG-20260530-092', 'kode_barang' => 'BRG-002', 'jenis_transaksi' => 'Keluar', 'jumlah' => 2, 'stok_sebelum' => 21, 'stok_sesudah' => 19, 'tanggal' => '2026-05-30 14:40:00', 'keterangan' => 'Pengiriman & Uji Coba Dryer Gas Speed Queen 10.5kg Mitra Demang'],
+        ];
+
+        foreach ($meiLogs as $mlog) {
+            RiwayatStok::firstOrCreate(
+                ['kode_riwayat' => $mlog['kode_riwayat']],
+                array_merge($mlog, ['kode_user' => $admin->id])
+            );
+        }
     }
 }

@@ -182,4 +182,25 @@ class InventoryAppTest extends TestCase
             'stok_sesudah' => $initialStock - $qtyKeluar,
         ]);
     }
+
+    public function test_laporan_index_page_displays_history_pengeluaran(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+
+        $response = $this->actingAs($admin)->get('/laporan');
+        $response->assertStatus(200);
+        $response->assertSee('Halaman Laporan');
+        $response->assertSee('History Pengeluaran per Bulan');
+        $response->assertSee('QTY KELUAR');
+        $response->assertSee('TOTAL PENGELUARAN');
+    }
+
+    public function test_barang_index_page_displays_data_barang(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+
+        $response = $this->actingAs($admin)->get('/barang');
+        $response->assertStatus(200);
+        $response->assertSee('Data Barang');
+    }
 }

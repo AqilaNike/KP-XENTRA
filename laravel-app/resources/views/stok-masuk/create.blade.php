@@ -151,7 +151,7 @@
                     <input type="file" 
                            name="bukti_invoice" 
                            id="bukti_invoice"
-                           accept=".jpg,.png,image/jpeg,image/png"
+                           accept=".jpg,.png"
                            @change="invoiceFile = $event.target.files[0] ? $event.target.files[0].name : ''"
                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
                     <div class="flex flex-col items-center justify-center space-y-2 py-1">

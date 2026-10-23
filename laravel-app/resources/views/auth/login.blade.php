@@ -53,7 +53,7 @@
                 <!-- Aksen Garis Bawah Kuning Keemasan #D97706 -->
                 <div class="w-12 h-1 bg-[#D97706] rounded-full mt-1.5"></div>
                 <p class="text-xs uppercase tracking-wider text-gray-500 font-medium mt-1">
-                    CV Xentra Mesin Laundry
+                    CV XENTRA MESIN LAUNDRY
                 </p>
             </div>
 
