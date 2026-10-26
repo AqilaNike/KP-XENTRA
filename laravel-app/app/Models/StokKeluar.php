@@ -17,6 +17,7 @@ class StokKeluar extends Model
         'kode_user',
         'tanggal_keluar',
         'keterangan',
+        'foto_bukti',
     ];
 
     protected $casts = [

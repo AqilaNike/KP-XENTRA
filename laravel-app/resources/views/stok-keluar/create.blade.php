@@ -67,7 +67,7 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
-        <form action="{{ route('stok-keluar.store') }}" method="POST" class="space-y-6">
+        <form action="{{ route('stok-keluar.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -114,6 +114,57 @@
                 <input type="text" name="keterangan" value="{{ old('keterangan') }}"
                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
                        placeholder="Contoh: Instalasi 3 Unit Washer & Dryer Laundry Express KM 9">
+            </div>
+
+            <!-- Field Unggah Foto Bukti Surat Jalan / Serah Terima -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Unggah Bukti Surat Jalan / Tanda Terima (Opsional)
+                </label>
+                <div class="relative border-2 border-dashed border-gray-300 rounded-xl p-5 bg-gray-50 hover:bg-gray-100 transition-all text-center cursor-pointer group"
+                     x-data="{ keluarFile: '', previewUrl: '' }">
+                    <input type="file" 
+                           name="foto_bukti" 
+                           id="foto_bukti"
+                           accept="image/jpeg,image/png,image/jpg,image/webp"
+                           @change="
+                               const f = $event.target.files[0];
+                               if(f) {
+                                   if(f.size > 10 * 1024 * 1024) {
+                                       alert('Ukuran file melebihi 10 MB!');
+                                       $event.target.value = '';
+                                       keluarFile = '';
+                                       previewUrl = '';
+                                       return;
+                                   }
+                                   keluarFile = f.name + ' (' + (f.size / (1024*1024)).toFixed(2) + ' MB)';
+                                   previewUrl = URL.createObjectURL(f);
+                               } else {
+                                   keluarFile = '';
+                                   previewUrl = '';
+                               }
+                           "
+                           class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                    <div class="flex flex-col items-center justify-center space-y-2 py-1">
+                        <template x-if="!previewUrl">
+                            <div class="w-12 h-12 rounded-full bg-slate-200/80 text-slate-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                <i data-lucide="camera" class="w-6 h-6"></i>
+                            </div>
+                        </template>
+                        <template x-if="previewUrl">
+                            <img :src="previewUrl" alt="Preview Bukti" class="h-28 w-auto object-contain rounded-lg border border-slate-300 shadow-xs mb-1">
+                        </template>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-700">
+                                Klik untuk mengunggah foto bukti serah terima / surat jalan (JPG / PNG / WEBP)
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-0.5" x-show="!keluarFile">
+                                Format: JPG, PNG, WEBP (Kapasitas Maksimal hingga 10 MB)
+                            </p>
+                            <p class="text-xs font-bold text-amber-700 font-mono mt-1" x-show="keluarFile" x-text="'File terpilih: ' + keluarFile"></p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Rincian Item Barang Keluar -->

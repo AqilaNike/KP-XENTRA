@@ -16,6 +16,7 @@ class Pemasok extends Model
         'nama_pemasok',
         'kontak',
         'alamat',
+        'keterangan',
     ];
 
     public function stokMasuk()

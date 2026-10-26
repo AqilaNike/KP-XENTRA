@@ -17,7 +17,8 @@ class PemasokController extends Controller
                 $q->where('nama_pemasok', 'like', "%{$search}%")
                   ->orWhere('kode_pemasok', 'like', "%{$search}%")
                   ->orWhere('kontak', 'like', "%{$search}%")
-                  ->orWhere('alamat', 'like', "%{$search}%");
+                  ->orWhere('alamat', 'like', "%{$search}%")
+                  ->orWhere('keterangan', 'like', "%{$search}%");
             });
         }
 
@@ -38,6 +39,7 @@ class PemasokController extends Controller
             'nama_pemasok' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
             'alamat' => 'nullable|string',
+            'keterangan' => 'nullable|string',
         ]);
 
         Pemasok::create([
@@ -45,6 +47,7 @@ class PemasokController extends Controller
             'nama_pemasok' => trim($request->nama_pemasok),
             'kontak' => trim($request->kontak),
             'alamat' => trim($request->alamat),
+            'keterangan' => trim($request->keterangan),
         ]);
 
         return redirect()->route('pemasok.index')
@@ -59,12 +62,14 @@ class PemasokController extends Controller
             'nama_pemasok' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
             'alamat' => 'nullable|string',
+            'keterangan' => 'nullable|string',
         ]);
 
         $pemasok->update([
             'nama_pemasok' => trim($request->nama_pemasok),
             'kontak' => trim($request->kontak),
             'alamat' => trim($request->alamat),
+            'keterangan' => trim($request->keterangan),
         ]);
 
         return redirect()->route('pemasok.index')

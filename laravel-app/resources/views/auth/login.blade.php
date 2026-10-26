@@ -143,22 +143,12 @@
 
         <!-- SISI KANAN: Area Form Login -->
         <div class="p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-[#FFFFFF]">
-            
-            <!-- Pojok Kanan Atas: Butuh bantuan? Kontak Admin (#DC2626) -->
-            <div class="flex justify-end items-center">
-                <p class="text-xs text-gray-500">
-                    Butuh bantuan? 
-                    <a href="mailto:admin@xentra.com" class="font-semibold text-[#DC2626] hover:underline transition-colors">
-                        Kontak Admin
-                    </a>
-                </p>
-            </div>
 
             <!-- Bagian Form Utama -->
             <div class="my-auto py-2">
                 
                 <!-- Header Form: Judul Besar & Sub-Judul -->
-                <div class="mb-5">
+                <div class="mb-4">
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
                         Selamat Datang di Xentra!
                     </h1>
@@ -167,25 +157,14 @@
                     </p>
                 </div>
 
-                <!-- Toggle Pemilih Role (Admin / Owner): Segmented Control / Pill -->
-                <div class="mb-5 bg-gray-100 rounded-full p-1 grid grid-cols-2 gap-1 select-none" id="roleToggleContainer">
-                    <!-- Tab Admin (Default Aktif) -->
-                    <button type="button" 
-                            id="tabRoleAdmin" 
-                            onclick="setRoleTab('Admin')" 
-                            class="bg-[#FFFFFF] rounded-full shadow-sm font-bold text-[#DC2626] py-2 text-center text-xs sm:text-sm transition-all duration-200">
-                        Admin
-                    </button>
-                    <!-- Tab Owner (Default Tidak Aktif) -->
-                    <button type="button" 
-                            id="tabRoleOwner" 
-                            onclick="setRoleTab('Owner')" 
-                            class="bg-transparent text-gray-500 font-medium py-2 text-center text-xs sm:text-sm transition-all duration-200 hover:text-gray-900">
-                        Owner
-                    </button>
-                </div>
-
                 <!-- Notifikasi / Alert Sesi (Merah / Kuning Keemasan, Tanpa Warna Biru) -->
+                @if(session('success'))
+                    <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 flex items-center space-x-2">
+                        <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0 text-emerald-600"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+
                 @if(session('info'))
                     <div class="mb-4 p-3 rounded-xl bg-[#D97706]/10 border border-[#D97706]/30 text-xs text-[#D97706] flex items-center space-x-2">
                         <i data-lucide="info" class="w-4 h-4 flex-shrink-0"></i>
@@ -211,22 +190,20 @@
                 <form action="{{ route('login.process') }}" method="POST" class="space-y-4">
                     @csrf
                     
-                    <!-- Hidden Role & Shift Default -->
-                    <input type="hidden" name="role" id="hiddenRoleInput" value="Admin">
                     <input type="hidden" name="shift" value="Shift Pagi (08:00 - 17:00 WIB)">
 
-                    <!-- Field: Email -->
+                    <!-- Field: Username / ID Pengguna -->
                     <div>
-                        <label for="email" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Email
+                        <label for="username" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                            Username
                         </label>
-                        <input type="email" 
-                               id="email" 
-                               name="email" 
-                               value="{{ old('email', 'admin@xentra.com') }}" 
+                        <input type="text" 
+                               id="username" 
+                               name="username" 
+                               value="{{ old('username')}}" 
                                required 
-                               class="w-full bg-[#FFFFFF] border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-[#D97706] transition-all"
-                               placeholder="nama@xentra.com">
+                               class="w-full bg-[#FFFFFF] border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-mono text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-[#D97706] transition-all"
+                               placeholder="Masukkan username...">
                     </div>
 
                     <!-- Field: Kata Sandi -->
@@ -238,7 +215,7 @@
                             <input type="password" 
                                    id="password" 
                                    name="password" 
-                                   value="password" 
+                                   value="123456" 
                                    required 
                                    class="w-full bg-[#FFFFFF] border border-gray-300 rounded-xl pl-4 pr-11 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-[#D97706] transition-all"
                                    placeholder="Masukkan kata sandi...">
@@ -254,19 +231,20 @@
                         </div>
                     </div>
 
-                    <!-- Opsi Tambahan: Ingat Saya & Lupa Kata Sandi -->
+                    <!-- Opsi Tambahan: Ingat Saya & Reset Kata Sandi -->
                     <div class="flex items-center justify-between text-xs pt-1">
                         <label class="flex items-center space-x-2 cursor-pointer text-gray-600 hover:text-gray-900 select-none">
                             <input type="checkbox" 
                                    name="remember" 
+                                   checked
                                    class="w-4 h-4 rounded border-gray-300 accent-[#DC2626] text-[#DC2626] focus:ring-[#D97706]">
                             <span>Ingat Saya</span>
                         </label>
 
-                        <a href="javascript:void(0)" 
-                           onclick="alert('Silakan hubungi administrator di admin@xentra.com untuk mengatur ulang kata sandi Anda.');" 
-                           class="text-xs font-semibold text-gray-500 hover:text-[#DC2626] hover:underline transition-colors">
-                            Lupa Kata Sandi?
+                        <a href="{{ route('password.reset') }}" 
+                           class="text-xs font-semibold text-[#DC2626] hover:text-[#D97706] hover:underline transition-colors flex items-center space-x-1">
+                            <i data-lucide="key" class="w-3.5 h-3.5"></i>
+                            <span>Reset Kata Sandi?</span>
                         </a>
                     </div>
 
@@ -282,42 +260,19 @@
 
             </div>
 
-            <!-- Footer Form: Masuk Menggunakan + 3 Tombol Lingkaran Kecil -->
-            <div class="pt-5 border-t border-gray-100 text-center">
-                <p class="text-xs text-gray-400 mb-3 font-medium">
-                    Masuk menggunakan
-                </p>
-                <div class="flex items-center justify-center space-x-4">
-                    
-                    <!-- Tombol Lingkaran 1: Border #DC2626 -->
-                    <button type="button" 
-                            title="Single Sign-On (SSO)" 
-                            class="w-10 h-10 rounded-full border border-[#DC2626] text-[#DC2626] hover:bg-[#DC2626]/10 flex items-center justify-center transition-all shadow-xs">
-                        <i data-lucide="mail" class="w-4 h-4"></i>
-                    </button>
-
-                    <!-- Tombol Lingkaran 2: Border #D97706 -->
-                    <button type="button" 
-                            title="Kunci Akses Keamanan" 
-                            class="w-10 h-10 rounded-full border border-[#D97706] text-[#D97706] hover:bg-[#D97706]/10 flex items-center justify-center transition-all shadow-xs">
-                        <i data-lucide="key" class="w-4 h-4"></i>
-                    </button>
-
-                    <!-- Tombol Lingkaran 3: Border #DC2626 -->
-                    <button type="button" 
-                            title="Akses ID Karyawan" 
-                            class="w-10 h-10 rounded-full border border-[#DC2626] text-[#DC2626] hover:bg-[#DC2626]/10 flex items-center justify-center transition-all shadow-xs">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    </button>
-
-                </div>
+            <!-- Footer Form: Navigasi Reset & Bantuan -->
+            <div class="pt-5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                <span class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                    <span>1 Akun Utama Aktif</span>
+                </span>
             </div>
 
         </div>
 
     </div>
 
-    <!-- Script Interaktif (Toggle Password & Segmented Role Pill) -->
+    <!-- Script Interaktif (Toggle Password) -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             lucide.createIcons();
@@ -336,33 +291,6 @@
                 eyeIcon.setAttribute('data-lucide', 'eye');
             }
             lucide.createIcons();
-        }
-
-        // Toggle Segmented Control Role (Admin vs Owner)
-        function setRoleTab(role) {
-            const tabAdmin = document.getElementById('tabRoleAdmin');
-            const tabOwner = document.getElementById('tabRoleOwner');
-            const emailInput = document.getElementById('email');
-            const passwordInput = document.getElementById('password');
-            const hiddenRoleInput = document.getElementById('hiddenRoleInput');
-
-            hiddenRoleInput.value = role;
-
-            if (role === 'Admin') {
-                // Tab Admin Aktif
-                tabAdmin.className = "bg-[#FFFFFF] rounded-full shadow-sm font-bold text-[#DC2626] py-2 text-center text-xs sm:text-sm transition-all duration-200";
-                tabOwner.className = "bg-transparent text-gray-500 font-medium py-2 text-center text-xs sm:text-sm transition-all duration-200 hover:text-gray-900";
-
-                emailInput.value = 'admin@xentra.com';
-                passwordInput.value = 'password';
-            } else {
-                // Tab Owner Aktif
-                tabOwner.className = "bg-[#FFFFFF] rounded-full shadow-sm font-bold text-[#DC2626] py-2 text-center text-xs sm:text-sm transition-all duration-200";
-                tabAdmin.className = "bg-transparent text-gray-500 font-medium py-2 text-center text-xs sm:text-sm transition-all duration-200 hover:text-gray-900";
-
-                emailInput.value = 'owner@xentra.com';
-                passwordInput.value = 'password';
-            }
         }
     </script>
 </body>

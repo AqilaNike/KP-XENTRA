@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('nama_pemasok');
             $table->string('kontak')->nullable();
             $table->text('alamat')->nullable();
+            $table->text('keterangan')->nullable();
             $table->timestamps();
         });
 
@@ -27,7 +28,7 @@ return new class extends Migration
             $table->string('kode_pelanggan')->unique();
             $table->string('nama_pelanggan');
             $table->string('kontak')->nullable();
-            $table->string('email')->nullable();
+            $table->date('tanggal_join')->nullable();
             $table->text('alamat')->nullable();
             $table->timestamps();
         });
@@ -56,6 +57,7 @@ return new class extends Migration
             $table->date('tanggal_masuk');
             $table->integer('jumlah');
             $table->text('keterangan')->nullable();
+            $table->string('bukti_invoice')->nullable();
             $table->timestamps();
 
             $table->foreign('kode_barang')->references('kode_barang')->on('barang')->onUpdate('cascade')->onDelete('restrict');
@@ -71,6 +73,7 @@ return new class extends Migration
             $table->unsignedBigInteger('kode_user');
             $table->date('tanggal_keluar');
             $table->text('keterangan')->nullable();
+            $table->string('foto_bukti')->nullable();
             $table->timestamps();
 
             $table->foreign('kode_pelanggan')->references('kode_pelanggan')->on('pelanggan')->onUpdate('cascade')->onDelete('restrict');

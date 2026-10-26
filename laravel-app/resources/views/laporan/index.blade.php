@@ -255,7 +255,7 @@
                     @endforelse
                 </tbody>
 
-                <!-- Footer Tabel (Summary: Total & Rata-Rata per Transaksi dengan Teks Tebal) -->
+                <!-- Footer Tabel (Summary: Total Pengeluaran) -->
                 <tfoot class="bg-slate-50 font-bold border-t-2 border-gray-400">
                     <tr>
                         <td colspan="7" class="border border-gray-300 px-4 py-3 text-right text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">
@@ -266,8 +266,8 @@
                                 -{{ number_format($totalKeluar) }} Unit/Pcs
                             </span>
                         </td>
-                        <td colspan="3" class="border border-gray-300 px-4 py-3 text-left text-xs font-bold text-slate-700">
-                            RATA-RATA: <span class="font-mono text-slate-900 font-extrabold">{{ $avgKeluar }}</span> Unit / Transaksi
+                        <td colspan="3" class="border border-gray-300 px-4 py-3 text-left text-xs font-semibold text-slate-500">
+                            Total Transaksi: <strong class="text-slate-800 font-mono">{{ $totalTransaksi }}</strong> Mutasi
                         </td>
                     </tr>
                 </tfoot>

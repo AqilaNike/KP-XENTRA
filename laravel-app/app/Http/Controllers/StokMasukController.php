@@ -87,9 +87,26 @@ class StokMasukController extends Controller
             'tanggal_masuk' => 'required|date',
             'jumlah' => 'required|integer|min:1',
             'keterangan' => 'nullable|string|max:255',
+            'bukti_invoice' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ], [
+            'bukti_invoice.image' => 'File bukti invoice harus berupa gambar.',
+            'bukti_invoice.mimes' => 'Format file yang didukung: JPG, JPEG, PNG, WEBP.',
+            'bukti_invoice.max' => 'Ukuran file foto bukti maksimal 10 MB.',
         ]);
 
-        DB::transaction(function () use ($request) {
+        $buktiInvoicePath = null;
+        if ($request->hasFile('bukti_invoice') && $request->file('bukti_invoice')->isValid()) {
+            $file = $request->file('bukti_invoice');
+            $filename = 'invoice_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $targetDir = public_path('uploads/transaksi');
+            if (!file_exists($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $file->move($targetDir, $filename);
+            $buktiInvoicePath = 'uploads/transaksi/' . $filename;
+        }
+
+        DB::transaction(function () use ($request, $buktiInvoicePath) {
             $barang = Barang::where('kode_barang', $request->kode_barang)->lockForUpdate()->firstOrFail();
             $oldStok = $barang->stok;
             $jumlah = (int) $request->jumlah;
@@ -104,6 +121,7 @@ class StokMasukController extends Controller
                 'tanggal_masuk' => $request->tanggal_masuk,
                 'jumlah' => $jumlah,
                 'keterangan' => $request->keterangan ?? 'Penerimaan stok dari pemasok',
+                'bukti_invoice' => $buktiInvoicePath,
             ]);
 
             // 2. Perbarui Stok Fisik Barang

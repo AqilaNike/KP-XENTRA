@@ -35,6 +35,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/quick-login', [AuthController::class, 'quickLogin'])->name('quick-login');
 });
 
+// Menu & Fitur Reset Kata Sandi (Dapat diakses tamu atau user login)
+Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'processResetPassword'])->name('password.update');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 

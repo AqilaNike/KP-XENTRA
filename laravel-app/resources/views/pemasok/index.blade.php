@@ -70,7 +70,8 @@
                                         kode: '{{ $p->kode_pemasok }}',
                                         nama: '{{ addslashes($p->nama_pemasok) }}',
                                         kontak: '{{ addslashes($p->kontak) }}',
-                                        alamat: '{{ addslashes($p->alamat) }}'
+                                        alamat: '{{ addslashes($p->alamat) }}',
+                                        keterangan: '{{ addslashes($p->keterangan ?? '') }}'
                                     }; editModal = true" 
                                             class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-600 transition-colors" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
@@ -137,6 +138,11 @@
                     <textarea name="alamat" rows="2" placeholder="Kota / Alamat lengkap"
                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
                 </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Keterangan / Catatan Pemasok</label>
+                    <textarea name="keterangan" rows="2" placeholder="Informasi tempo pembayaran, garansi, lead time..."
+                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
 
                 <div class="flex items-center justify-end space-x-2 pt-2">
                     <button type="button" @click="createModal = false" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
@@ -178,6 +184,11 @@
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Kantor / Gudang</label>
                     <textarea name="alamat" rows="2" x-model="activePemasok.alamat"
+                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Keterangan / Catatan Pemasok</label>
+                    <textarea name="keterangan" rows="2" x-model="activePemasok.keterangan" placeholder="Informasi tempo pembayaran, garansi, lead time..."
                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
                 </div>
 

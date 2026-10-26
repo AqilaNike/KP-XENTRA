@@ -65,7 +65,6 @@ class LaporanController extends Controller
 
         $totalKeluar = $query->sum('jumlah');
         $totalTransaksi = $pengeluaranList->total();
-        $avgKeluar = $totalTransaksi > 0 ? round($totalKeluar / $totalTransaksi, 1) : 0;
 
         $categories = Barang::select('kategori')->distinct()->pluck('kategori');
 
@@ -77,7 +76,6 @@ class LaporanController extends Controller
             'sort',
             'totalKeluar',
             'totalTransaksi',
-            'avgKeluar',
             'categories'
         ));
     }

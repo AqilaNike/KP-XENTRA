@@ -10,7 +10,7 @@ class PelangganController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $query = Pelanggan::withCount('stokKeluar')->orderBy('kode_pelanggan', 'asc');
+        $query = Pelanggan::orderBy('kode_pelanggan', 'asc');
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -36,7 +36,7 @@ class PelangganController extends Controller
             'kode_pelanggan' => 'required|unique:pelanggan,kode_pelanggan|max:20',
             'nama_pelanggan' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
-            'email' => 'nullable|email|max:100',
+            'tanggal_join' => 'nullable|date',
             'alamat' => 'nullable|string',
         ]);
 
@@ -44,7 +44,7 @@ class PelangganController extends Controller
             'kode_pelanggan' => strtoupper(trim($request->kode_pelanggan)),
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
-            'email' => trim($request->email),
+            'tanggal_join' => $request->tanggal_join ? $request->tanggal_join : now()->toDateString(),
             'alamat' => trim($request->alamat),
         ]);
 
@@ -59,14 +59,14 @@ class PelangganController extends Controller
         $request->validate([
             'nama_pelanggan' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
-            'email' => 'nullable|email|max:100',
+            'tanggal_join' => 'nullable|date',
             'alamat' => 'nullable|string',
         ]);
 
         $pelanggan->update([
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
-            'email' => trim($request->email),
+            'tanggal_join' => $request->tanggal_join,
             'alamat' => trim($request->alamat),
         ]);
 

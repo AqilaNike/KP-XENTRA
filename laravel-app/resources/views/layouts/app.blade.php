@@ -216,6 +216,12 @@
                             <i data-lucide="settings" class="w-5 h-5 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Pengaturan Akun</span>
                         </a>
+
+                        <a href="{{ route('password.reset') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('password.reset') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="key" class="w-5 h-5 {{ request()->routeIs('password.reset') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Reset Kata Sandi</span>
+                        </a>
                     </div>
                 </div>
             @endif
@@ -268,12 +274,17 @@
                     <p class="text-sm font-semibold text-white truncate">{{ $user->name ?? 'Pengguna' }}</p>
                     <p class="text-[11px] text-slate-400 truncate">{{ session('active_shift', 'Shift Pagi Aktif') }}</p>
                 </div>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" title="Keluar dari sistem" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-[#24272d] transition-colors">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                    </button>
-                </form>
+                <div class="flex items-center space-x-1">
+                    <a href="{{ route('password.reset') }}" title="Reset / Ubah Kata Sandi" class="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-[#24272d] transition-colors">
+                        <i data-lucide="key" class="w-4 h-4"></i>
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" title="Keluar dari sistem" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-[#24272d] transition-colors">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </aside>

@@ -15,8 +15,12 @@ class Pelanggan extends Model
         'kode_pelanggan',
         'nama_pelanggan',
         'kontak',
-        'email',
+        'tanggal_join',
         'alamat',
+    ];
+
+    protected $casts = [
+        'tanggal_join' => 'date',
     ];
 
     public function stokKeluar()

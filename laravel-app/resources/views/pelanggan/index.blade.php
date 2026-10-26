@@ -39,9 +39,8 @@
                         <th class="border border-gray-300 px-4 py-2">Kode Pelanggan</th>
                         <th class="border border-gray-300 px-4 py-2">Nama Pelanggan / Usaha</th>
                         <th class="border border-gray-300 px-4 py-2">Kontak / HP</th>
-                        <th class="border border-gray-300 px-4 py-2">Email</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Tanggal Join</th>
                         <th class="border border-gray-300 px-4 py-2">Alamat Outlet / Workshop</th>
-                        <th class="border border-gray-300 px-4 py-2 text-center">Riwayat Order</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -57,16 +56,11 @@
                             <td class="border border-gray-300 px-4 py-2 text-xs font-mono text-slate-600">
                                 {{ $p->kontak ?? '-' }}
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-xs text-slate-500">
-                                {{ $p->email ?? '-' }}
+                            <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono text-slate-700 whitespace-nowrap">
+                                {{ $p->tanggal_join ? $p->tanggal_join->format('d/m/Y') : '-' }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600 max-w-xs truncate">
                                 {{ $p->alamat ?? '-' }}
-                            </td>
-                            <td class="border border-gray-300 px-4 py-2 text-center font-mono text-xs">
-                                <span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">
-                                    {{ $p->stok_keluar_count }} Transaksi
-                                </span>
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
                                 <div class="inline-flex items-center space-x-1.5">
@@ -74,7 +68,7 @@
                                         kode: '{{ $p->kode_pelanggan }}',
                                         nama: '{{ addslashes($p->nama_pelanggan) }}',
                                         kontak: '{{ addslashes($p->kontak) }}',
-                                        email: '{{ addslashes($p->email) }}',
+                                        tanggal_join: '{{ $p->tanggal_join ? $p->tanggal_join->format('Y-m-d') : '' }}',
                                         alamat: '{{ addslashes($p->alamat) }}'
                                     }; editModal = true" 
                                             class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-600 transition-colors" title="Edit">
@@ -93,7 +87,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
+                            <td colspan="6" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 Tidak ada data pelanggan yang sesuai dengan pencarian.
                             </td>
                         </tr>
@@ -138,8 +132,8 @@
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
-                    <input type="email" name="email" placeholder="laundry@gmail.com"
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tanggal Join</label>
+                    <input type="date" name="tanggal_join" value="{{ date('Y-m-d') }}"
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
@@ -186,8 +180,8 @@
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
-                    <input type="email" name="email" x-model="activePelanggan.email"
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tanggal Join</label>
+                    <input type="date" name="tanggal_join" x-model="activePelanggan.tanggal_join"
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>

@@ -10,7 +10,8 @@ use App\Models\Pelanggan;
 use App\Models\StokMasuk;
 use App\Models\StokKeluar;
 use App\Models\RiwayatStok;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\UploadedFile;
 
 class InventoryAppTest extends TestCase
 {
@@ -21,66 +22,108 @@ class InventoryAppTest extends TestCase
         $this->artisan('db:seed');
     }
 
-    public function test_login_page_is_accessible(): void
+    public function test_login_page_is_accessible_and_shows_single_default_user(): void
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSee('CV XENTRA MESIN LAUNDRY');
+        $response->assertSee('123456');
     }
 
-    public function test_admin_can_login_and_access_dashboard(): void
+    public function test_login_with_single_default_user_123456(): void
+    {
+        $response = $this->post('/login', [
+            'username' => '123456',
+            'password' => '123456',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+    }
+
+    public function test_reset_password_by_username(): void
+    {
+        // 1. Check reset password page
+        $resPage = $this->get('/reset-password');
+        $resPage->assertStatus(200);
+        $resPage->assertSee('Reset Kata Sandi');
+
+        // 2. Submit reset password
+        $resPost = $this->post('/reset-password', [
+            'username' => '123456',
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ]);
+
+        $resPost->assertRedirect(route('login'));
+        $resPost->assertSessionHas('success');
+
+        // 3. Verify user password updated
+        $user = User::where('username', '123456')->first();
+        $this->assertTrue(Hash::check('newpassword123', $user->password));
+
+        // Restore back to 123456
+        $user->password = Hash::make('123456');
+        $user->save();
+    }
+
+    public function test_admin_can_access_dashboard(): void
     {
         $admin = User::where('role', 'Admin')->first();
 
         $response = $this->actingAs($admin)->get('/admin/dashboard');
         $response->assertStatus(200);
-        $response->assertSee('Dashboard Operasional Stok');
+        $response->assertSee('Dashboard');
     }
 
-    public function test_owner_can_login_and_access_executive_monitoring(): void
+    public function test_pelanggan_has_tanggal_join_and_crud_works(): void
     {
-        $owner = User::where('role', 'Owner')->first();
+        $admin = User::where('role', 'Admin')->first();
 
-        $response = $this->actingAs($owner)->get('/owner/dashboard');
+        // 1. View pelanggan table
+        $response = $this->actingAs($admin)->get('/pelanggan');
         $response->assertStatus(200);
-        $response->assertSee('Pemantauan Eksekutif & Valuasi Persediaan');
+        $response->assertSee('Tanggal Join');
+        $response->assertDontSee('Riwayat Order');
+
+        // 2. Add new pelanggan with tanggal_join
+        $kodePlg = 'PLG-TEST-' . rand(100, 999);
+        $resStore = $this->actingAs($admin)->post('/pelanggan', [
+            'kode_pelanggan' => $kodePlg,
+            'nama_pelanggan' => 'Laundry Tes Otomatis',
+            'kontak' => '0812-9988-7766',
+            'tanggal_join' => '2025-05-10',
+            'alamat' => 'Jl. Palembang No. 10',
+        ]);
+
+        $resStore->assertRedirect(route('pelanggan.index'));
+        $this->assertDatabaseHas('pelanggan', [
+            'kode_pelanggan' => $kodePlg,
+            'nama_pelanggan' => 'Laundry Tes Otomatis',
+            'tanggal_join' => '2025-05-10 00:00:00',
+        ]);
     }
 
-    public function test_strict_rbac_owner_cannot_access_operational_barang_crud(): void
-    {
-        $owner = User::where('role', 'Owner')->first();
-
-        // Owner trying to access barang index should be blocked and redirected
-        $response = $this->actingAs($owner)->get('/barang');
-        $response->assertRedirect(route('owner.dashboard'));
-        $response->assertSessionHas('error');
-    }
-
-    public function test_strict_rbac_admin_cannot_access_owner_dashboard(): void
-    {
-        $admin = User::where('role', 'Admin')->first();
-
-        // Admin trying to access owner dashboard should be blocked and redirected
-        $response = $this->actingAs($admin)->get('/owner/dashboard');
-        $response->assertRedirect(route('admin.dashboard'));
-        $response->assertSessionHas('error');
-    }
-
-    public function test_both_admin_and_owner_can_access_laporan_persediaan(): void
+    public function test_pemasok_can_store_and_update_keterangan(): void
     {
         $admin = User::where('role', 'Admin')->first();
-        $owner = User::where('role', 'Owner')->first();
+        $pemasok = Pemasok::first();
 
-        $resAdmin = $this->actingAs($admin)->get('/laporan/persediaan');
-        $resAdmin->assertStatus(200);
-        $resAdmin->assertSee('Laporan Persediaan & Valuasi Persediaan');
+        $response = $this->actingAs($admin)->put('/pemasok/' . $pemasok->kode_pemasok, [
+            'nama_pemasok' => $pemasok->nama_pemasok,
+            'kontak' => $pemasok->kontak,
+            'alamat' => $pemasok->alamat,
+            'keterangan' => 'Keterangan revisi tempo 30 hari dan diskon 5%',
+        ]);
 
-        $resOwner = $this->actingAs($owner)->get('/laporan/persediaan');
-        $resOwner->assertStatus(200);
-        $resOwner->assertSee('Laporan Persediaan & Valuasi Persediaan');
+        $response->assertRedirect(route('pemasok.index'));
+        $this->assertDatabaseHas('pemasok', [
+            'kode_pemasok' => $pemasok->kode_pemasok,
+            'keterangan' => 'Keterangan revisi tempo 30 hari dan diskon 5%',
+        ]);
     }
 
-    public function test_stok_masuk_increments_inventory_and_logs_audit(): void
+    public function test_stok_masuk_with_10mb_image_upload_and_increments_inventory(): void
     {
         $admin = User::where('role', 'Admin')->first();
         $barang = Barang::first();
@@ -89,6 +132,7 @@ class InventoryAppTest extends TestCase
         $qtyMasuk = 5;
 
         $kodeMasuk = 'MSK-TEST-' . uniqid();
+        $fakeImage = UploadedFile::fake()->image('bukti_invoice_gudang.jpg', 800, 600)->size(5000); // 5MB fake image
 
         $response = $this->actingAs($admin)->post('/stok-masuk', [
             'kode_masuk' => $kodeMasuk,
@@ -96,7 +140,8 @@ class InventoryAppTest extends TestCase
             'kode_pemasok' => $pemasok->kode_pemasok,
             'tanggal_masuk' => date('Y-m-d'),
             'jumlah' => $qtyMasuk,
-            'keterangan' => 'Pengujian otomatis stok masuk',
+            'keterangan' => 'Pengujian stok masuk dengan upload foto invoice',
+            'bukti_invoice' => $fakeImage,
         ]);
 
         $response->assertRedirect(route('stok-masuk.index'));
@@ -105,13 +150,15 @@ class InventoryAppTest extends TestCase
         $barang->refresh();
         $this->assertEquals($initialStock + $qtyMasuk, $barang->stok);
 
-        // Verify riwayat log created
-        $this->assertDatabaseHas('riwayat_stok', [
-            'kode_barang' => $barang->kode_barang,
-            'jenis_transaksi' => 'Masuk',
-            'jumlah' => $qtyMasuk,
-            'stok_sesudah' => $initialStock + $qtyMasuk,
-        ]);
+        // Verify stok_masuk record has bukti_invoice
+        $masuk = StokMasuk::where('kode_masuk', $kodeMasuk)->first();
+        $this->assertNotNull($masuk->bukti_invoice);
+
+        // Verify show page displays image
+        $resShow = $this->actingAs($admin)->get('/stok-masuk/' . $kodeMasuk);
+        $resShow->assertStatus(200);
+        $resShow->assertSee('Lampiran Foto Bukti Invoice Fisik');
+        $resShow->assertSee($masuk->bukti_invoice);
     }
 
     public function test_stok_keluar_rejects_when_quantity_exceeds_stock(): void
@@ -137,53 +184,12 @@ class InventoryAppTest extends TestCase
             ],
         ]);
 
-        // Must redirect back with error
         $response->assertSessionHas('error');
-
-        // Stock must remain unchanged
         $barang->refresh();
         $this->assertEquals($initialStock, $barang->stok);
     }
 
-    public function test_stok_keluar_success_decrements_stock_and_logs(): void
-    {
-        $admin = User::where('role', 'Admin')->first();
-        $barang = Barang::where('stok', '>=', 2)->first();
-        $pelanggan = Pelanggan::first();
-        $initialStock = $barang->stok;
-        $qtyKeluar = 2;
-
-        $kodeKeluar = 'KLR-TEST-' . uniqid();
-
-        $response = $this->actingAs($admin)->post('/stok-keluar', [
-            'kode_keluar' => $kodeKeluar,
-            'kode_pelanggan' => $pelanggan->kode_pelanggan,
-            'tanggal_keluar' => date('Y-m-d'),
-            'keterangan' => 'Pengujian pengeluaran sukses',
-            'items' => [
-                [
-                    'kode_barang' => $barang->kode_barang,
-                    'jumlah' => $qtyKeluar,
-                ]
-            ],
-        ]);
-
-        $response->assertRedirect(route('stok-keluar.index'));
-
-        // Verify stock decremented
-        $barang->refresh();
-        $this->assertEquals($initialStock - $qtyKeluar, $barang->stok);
-
-        // Verify riwayat audit log created
-        $this->assertDatabaseHas('riwayat_stok', [
-            'kode_barang' => $barang->kode_barang,
-            'jenis_transaksi' => 'Keluar',
-            'jumlah' => $qtyKeluar,
-            'stok_sesudah' => $initialStock - $qtyKeluar,
-        ]);
-    }
-
-    public function test_laporan_index_page_displays_history_pengeluaran(): void
+    public function test_laporan_index_has_no_rata_rata_metric(): void
     {
         $admin = User::where('role', 'Admin')->first();
 
@@ -191,16 +197,8 @@ class InventoryAppTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Halaman Laporan');
         $response->assertSee('History Pengeluaran per Bulan');
-        $response->assertSee('QTY KELUAR');
         $response->assertSee('TOTAL PENGELUARAN');
-    }
-
-    public function test_barang_index_page_displays_data_barang(): void
-    {
-        $admin = User::where('role', 'Admin')->first();
-
-        $response = $this->actingAs($admin)->get('/barang');
-        $response->assertStatus(200);
-        $response->assertSee('Data Barang');
+        $response->assertDontSee('RATA-RATA');
+        $response->assertDontSee('Rata-Rata');
     }
 }

@@ -85,10 +85,27 @@ class StokKeluarController extends Controller
             'kode_pelanggan' => 'required|exists:pelanggan,kode_pelanggan',
             'tanggal_keluar' => 'required|date',
             'keterangan' => 'nullable|string|max:255',
+            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'items' => 'required|array|min:1',
             'items.*.kode_barang' => 'required|exists:barang,kode_barang',
             'items.*.jumlah' => 'required|integer|min:1',
+        ], [
+            'foto_bukti.image' => 'File bukti serah terima / surat jalan harus berupa gambar.',
+            'foto_bukti.mimes' => 'Format file yang didukung: JPG, JPEG, PNG, WEBP.',
+            'foto_bukti.max' => 'Ukuran file foto bukti maksimal 10 MB.',
         ]);
+
+        $fotoBuktiPath = null;
+        if ($request->hasFile('foto_bukti') && $request->file('foto_bukti')->isValid()) {
+            $file = $request->file('foto_bukti');
+            $filename = 'surat_jalan_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $targetDir = public_path('uploads/transaksi');
+            if (!file_exists($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $file->move($targetDir, $filename);
+            $fotoBuktiPath = 'uploads/transaksi/' . $filename;
+        }
 
         $items = $request->items;
 
@@ -103,13 +120,14 @@ class StokKeluarController extends Controller
         }
 
         // 2. Eksekusi Transaksi Database Atomik
-        DB::transaction(function () use ($request, $items) {
+        DB::transaction(function () use ($request, $items, $fotoBuktiPath) {
             $stokKeluar = StokKeluar::create([
                 'kode_keluar' => $request->kode_keluar,
                 'kode_pelanggan' => $request->kode_pelanggan,
                 'kode_user' => Auth::id() ?? 1,
                 'tanggal_keluar' => $request->tanggal_keluar,
                 'keterangan' => $request->keterangan ?? 'Pengeluaran stok barang',
+                'foto_bukti' => $fotoBuktiPath,
             ]);
 
             $detailIndex = 1;

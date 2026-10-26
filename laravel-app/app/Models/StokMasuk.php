@@ -19,6 +19,7 @@ class StokMasuk extends Model
         'tanggal_masuk',
         'jumlah',
         'keterangan',
+        'bukti_invoice',
     ];
 
     protected $casts = [

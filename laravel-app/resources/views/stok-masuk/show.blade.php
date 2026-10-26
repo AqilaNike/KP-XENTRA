@@ -71,6 +71,51 @@
             <p class="text-slate-600">{{ $masuk->keterangan ?? 'Tidak ada catatan tambahan.' }}</p>
         </div>
 
+        <!-- Foto Bukti Transaksi / Invoice Fisik -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-white" x-data="{ zoomModal: false }">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center space-x-1.5">
+                    <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Lampiran Foto Bukti Invoice Fisik</span>
+                </span>
+                @if($masuk->bukti_invoice)
+                    <button type="button" @click="zoomModal = true" class="text-[11px] font-semibold text-emerald-700 hover:underline print:hidden flex items-center space-x-1">
+                        <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                        <span>Perbesar Foto</span>
+                    </button>
+                @endif
+            </div>
+
+            @if($masuk->bukti_invoice)
+                <div class="mt-2 flex flex-col items-center">
+                    <img src="{{ asset($masuk->bukti_invoice) }}" 
+                         alt="Bukti Invoice {{ $masuk->kode_masuk }}" 
+                         @click="zoomModal = true"
+                         class="max-h-80 w-auto object-contain rounded-xl border border-slate-200 shadow-xs cursor-pointer hover:opacity-95 transition-all print:max-h-64">
+                    <span class="text-[11px] text-slate-400 mt-1.5 print:hidden">Klik foto untuk melihat ukuran penuh</span>
+                </div>
+
+                <!-- Modal Zoom Foto -->
+                <div x-show="zoomModal" @click.away="zoomModal = false" x-cloak
+                     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm print:hidden">
+                    <div class="relative max-w-3xl max-h-[90vh] bg-white rounded-2xl p-3 shadow-2xl overflow-hidden flex flex-col items-center">
+                        <button @click="zoomModal = false" class="absolute top-3 right-3 p-1.5 rounded-full bg-slate-900/60 text-white hover:bg-slate-900 transition-colors">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                        <img src="{{ asset($masuk->bukti_invoice) }}" 
+                             alt="Bukti Invoice Penuh" 
+                             class="max-h-[80vh] w-auto object-contain rounded-lg">
+                        <p class="text-xs text-slate-500 mt-2 font-mono">Lampiran: {{ $masuk->kode_masuk }}</p>
+                    </div>
+                </div>
+            @else
+                <div class="py-6 text-center text-xs text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+                    <i data-lucide="image-off" class="w-6 h-6 mx-auto text-slate-300 mb-1"></i>
+                    <span>Tidak ada lampiran foto bukti fisik yang diunggah untuk transaksi ini.</span>
+                </div>
+            @endif
+        </div>
+
         <!-- Signatures -->
         <div class="pt-6 border-t border-slate-200 grid grid-cols-2 text-center text-xs">
             <div>

@@ -21,20 +21,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Seed Users (Admin & Owner)
+        // 1. Seed Single Default User (Admin CV Xentra)
         $admin = User::create([
-            'name' => 'Budi Santoso',
+            'username' => '123456',
+            'name' => 'Admin CV Xentra',
             'email' => 'admin@xentra.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('123456'),
             'role' => 'Admin',
         ]);
 
-        $owner = User::create([
-            'name' => 'Bapak Hendra',
+       User::create([
+            'username' => '654321',
+            'name' => 'Owner CV Xentra',
             'email' => 'owner@xentra.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('654321'),
             'role' => 'Owner',
         ]);
+  
 
         // 2. Seed Pemasok
         $pemasokList = [
@@ -43,30 +46,35 @@ class DatabaseSeeder extends Seeder
                 'nama_pemasok' => 'PT Indo Laundry Jaya',
                 'kontak' => '0812-7890-1122',
                 'alamat' => 'Jakarta Barat (Lead Time: 3 Hari)',
+                'keterangan' => 'Distributor utama mesin cuci & pengering komersial garansi resmi 2 tahun.',
             ],
             [
                 'kode_pemasok' => 'PMS-002',
                 'nama_pemasok' => 'CV Sukses Mesin Nusantara',
                 'kontak' => '0813-4455-6677',
                 'alamat' => 'Surabaya, Jawa Timur (Lead Time: 4 Hari)',
+                'keterangan' => 'Pemasok resmi unit Maytag & suku cadang transmisi.',
             ],
             [
                 'kode_pemasok' => 'PMS-003',
                 'nama_pemasok' => 'PT Kimia Prima Mandiri',
                 'kontak' => '0811-9988-7766',
                 'alamat' => 'Palembang Lokal (Ready Stock)',
+                'keterangan' => 'Penyedia deterjen cair, softener, dan alkali kimia laundry lokal Palembang.',
             ],
             [
                 'kode_pemasok' => 'PMS-004',
                 'nama_pemasok' => 'PT Tri Teknik Selang',
                 'kontak' => '0821-3322-1100',
                 'alamat' => 'Tangerang, Banten (Lead Time: 5 Hari)',
+                'keterangan' => 'Spesialis selang gas fleksibel industri, regulator tegangan tinggi.',
             ],
             [
                 'kode_pemasok' => 'PMS-005',
                 'nama_pemasok' => 'PT LG Electronics Indonesia',
                 'kontak' => '021-2997-8888',
                 'alamat' => 'Jakarta Pusat (Distributor Resmi)',
+                'keterangan' => 'Principal LG Commercial Laundry Indonesia.',
             ],
         ];
 
@@ -80,28 +88,28 @@ class DatabaseSeeder extends Seeder
                 'kode_pelanggan' => 'PLG-001',
                 'nama_pelanggan' => 'Laundry Express Demang Lebar',
                 'kontak' => '0852-6789-0011',
-                'email' => 'expressdemang@gmail.com',
+                'tanggal_join' => '2024-02-15',
                 'alamat' => 'Jl. Demang Lebar Daun No. 12, Palembang',
             ],
             [
                 'kode_pelanggan' => 'PLG-002',
                 'nama_pelanggan' => 'Koin Laundry Plaju Palembang',
                 'kontak' => '0819-2233-4455',
-                'email' => 'koinplaju@gmail.com',
+                'tanggal_join' => '2024-05-20',
                 'alamat' => 'Jl. DI Panjaitan, Plaju, Palembang',
             ],
             [
                 'kode_pelanggan' => 'PLG-003',
                 'nama_pelanggan' => 'Hotel Santika Premiere Palembang',
                 'kontak' => '0711-567890',
-                'email' => 'linen.santika@santika.com',
+                'tanggal_join' => '2024-08-10',
                 'alamat' => 'Jl. Mayjen HM Ryacudu, Palembang',
             ],
             [
                 'kode_pelanggan' => 'PLG-004',
                 'nama_pelanggan' => 'Mitra Klin Sukarami',
                 'kontak' => '0813-7788-9900',
-                'email' => 'mitraklin@yahoo.com',
+                'tanggal_join' => '2025-01-12',
                 'alamat' => 'Jl. Kol. H. Burlian Km 9, Palembang',
             ],
         ];
