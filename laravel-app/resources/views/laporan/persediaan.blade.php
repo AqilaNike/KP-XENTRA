@@ -4,7 +4,7 @@
 @section('header_title', 'Laporan Persediaan & Valuasi Persediaan')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $isOwner ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $isOwner ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-red-50 text-[#DC2626] border border-red-200' }}">
         {{ $isOwner ? 'Mode Eksekutif (Hanya Lihat)' : 'Audit Persediaan' }}
     </span>
 @endsection
@@ -15,12 +15,20 @@
     <!-- Tab Navigasi Laporan (Deretan Tab Teks Horizontal) -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <!-- Tab 1: Ringkasan Stok Terkini (Aktif) -->
-            <a href="{{ route('laporan.persediaan') }}" 
-               class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
-                <i data-lucide="layers" class="w-4 h-4"></i>
-                <span>Ringkasan Stok Terkini</span>
-            </a>
+            <!-- Tab 1: Ringkasan Stok Terkini -->
+            @if(request('status') !== 'Menipis')
+                <a href="{{ route('laporan.persediaan') }}" 
+                   class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Ringkasan Stok Terkini</span>
+                </a>
+            @else
+                <a href="{{ route('laporan.persediaan') }}" 
+                   class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Ringkasan Stok Terkini</span>
+                </a>
+            @endif
 
             <!-- Tab 2: History Pengeluaran per Bulan -->
             <a href="{{ route('laporan.index') }}" 
@@ -31,15 +39,25 @@
 
             <!-- Tab 3: Laporan Stok Masuk -->
             <a href="{{ route('stok-masuk.index') }}" 
-               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all">
-                Laporan Stok Masuk
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
+                <span>Laporan Stok Masuk</span>
             </a>
 
             <!-- Tab 4: Laporan Stok Menipis -->
-            <a href="{{ route('laporan.persediaan', ['status' => 'Menipis']) }}" 
-               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all">
-                Laporan Stok Menipis
-            </a>
+            @if(request('status') === 'Menipis')
+                <a href="{{ route('laporan.persediaan', ['status' => 'Menipis']) }}" 
+                   class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Laporan Stok Menipis</span>
+                </a>
+            @else
+                <a href="{{ route('laporan.persediaan', ['status' => 'Menipis']) }}" 
+                   class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Laporan Stok Menipis</span>
+                </a>
+            @endif
         </div>
     </div>
 
@@ -131,12 +149,12 @@
                     </div>
                     <input type="text" name="search" value="{{ $search }}" 
                            placeholder="Cari kode / nama barang..."
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                 </div>
 
                 <div>
                     <select name="kategori" onchange="this.form.submit()"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                         <option value="all">Semua Kategori</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat }}" {{ $kategori === $cat ? 'selected' : '' }}>{{ $cat }}</option>
@@ -146,7 +164,7 @@
 
                 <div class="flex space-x-2">
                     <select name="status" onchange="this.form.submit()"
-                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                         <option value="all">Semua Status Stok</option>
                         <option value="Aman" {{ $status === 'Aman' ? 'selected' : '' }}>Aman</option>
                         <option value="Menipis" {{ $status === 'Menipis' ? 'selected' : '' }}>Menipis</option>

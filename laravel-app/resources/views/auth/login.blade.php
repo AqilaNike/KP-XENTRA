@@ -261,7 +261,7 @@
             </div>
 
             <!-- Footer Form: Navigasi Reset & Bantuan -->
-            <div class="pt-5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <div class="pt-5 border-t border-gray-100 flex items-center justify-end text-xs text-gray-500">
                 <span class="flex items-center space-x-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
                     <span>1 Akun Utama Aktif</span>

@@ -4,70 +4,62 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('id', 'asc')->get();
-        return view('users.index', compact('users'));
+        // Hanya bisa mengatur akun kita sendiri
+        $user = auth()->user();
+        return view('users.index', compact('user'));
+    }
+
+    public function update(Request $request, $id = null)
+    {
+        // Hanya bisa mengatur akun kita sendiri
+        $user = auth()->user();
+
+        $request->validate([
+            'username' => 'required|string|max:50|unique:users,username,' . $user->id,
+            'name' => 'nullable|string|max:255',
+            'password' => 'nullable|min:6|confirmed',
+        ], [
+            'username.required' => 'Username wajib diisi.',
+            'username.unique' => 'Username sudah digunakan oleh akun lain.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',
+        ]);
+
+        $user->username = trim($request->username);
+
+        if ($request->filled('name')) {
+            $user->name = trim($request->name);
+        }
+
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        LogAktivitas::catat(
+            'Pengaturan Akun',
+            'Update Profil',
+            "Pengguna {$user->name} ({$user->role}) memperbarui profil akun / kata sandi pribadinya."
+        );
+
+        return redirect()->route('users.index')->with('success', 'Pengaturan akun Anda berhasil diperbarui.');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6',
-            'role' => 'required|in:Admin,Owner',
-        ]);
-
-        User::create([
-            'name' => trim($request->name),
-            'email' => trim($request->email),
-            'password' => Hash::make($request->password),
-            'role' => $request->role,
-        ]);
-
-        return redirect()->route('users.index')->with('success', 'Akun pengguna berhasil ditambahkan.');
-    }
-
-    public function update(Request $request, $id)
-    {
-        $user = User::findOrFail($id);
-
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'role' => 'required|in:Admin,Owner',
-            'password' => 'nullable|min:6',
-        ]);
-
-        $data = [
-            'name' => trim($request->name),
-            'email' => trim($request->email),
-            'role' => $request->role,
-        ];
-
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
-        }
-
-        $user->update($data);
-
-        return redirect()->route('users.index')->with('success', 'Akun pengguna berhasil diperbarui.');
+        return redirect()->route('users.index');
     }
 
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
-
-        if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri saat sedang login.');
-        }
-
-        $user->delete();
-        return redirect()->route('users.index')->with('success', 'Akun pengguna berhasil dihapus.');
+        return redirect()->route('users.index');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Barang;
 use App\Models\RiwayatStok;
+use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
@@ -122,6 +123,12 @@ class BarangController extends Controller
                     'keterangan' => 'Pencatatan saldo awal barang baru',
                 ]);
             }
+
+            LogAktivitas::catat(
+                'Data Barang',
+                'Tambah',
+                'Menambahkan master barang baru [' . $barang->kode_barang . '] ' . $barang->nama_barang . ' dengan stok awal ' . $barang->stok . ' ' . $barang->satuan . '.'
+            );
         });
 
         return redirect()->route('barang.index')
@@ -191,6 +198,12 @@ class BarangController extends Controller
                     'keterangan' => 'Penyesuaian stok manual melalui form edit master barang',
                 ]);
             }
+
+            LogAktivitas::catat(
+                'Data Barang',
+                'Edit',
+                'Mengubah master barang [' . $barang->kode_barang . '] ' . $barang->nama_barang . ' (Stok: ' . $oldStok . ' -> ' . $newStok . ').'
+            );
         });
 
         return redirect()->route('barang.index')
@@ -206,9 +219,18 @@ class BarangController extends Controller
             return back()->with('error', 'Gagal menghapus: Barang [' . $barang->kode_barang . '] memiliki riwayat transaksi masuk/keluar aktif.');
         }
 
+        $namaBarang = $barang->nama_barang;
+        $kodeBarang = $barang->kode_barang;
+
         // Hapus log riwayat terkait jika ada
         RiwayatStok::where('kode_barang', $barang->kode_barang)->delete();
         $barang->delete();
+
+        LogAktivitas::catat(
+            'Data Barang',
+            'Hapus',
+            'Menghapus master barang [' . $kodeBarang . '] ' . $namaBarang . '.'
+        );
 
         return redirect()->route('barang.index')
             ->with('success', 'Barang berhasil dihapus dari basis data.');
@@ -287,6 +309,12 @@ class BarangController extends Controller
             }
             fclose($handle);
         }
+
+        LogAktivitas::catat(
+            'Data Barang',
+            'Import',
+            "Mengimpor/memperbarui {$imported} data barang melalui file Excel/CSV."
+        );
 
         return redirect()->route('barang.index')
             ->with('success', "Berhasil mengimpor/memperbarui {$imported} data barang.");

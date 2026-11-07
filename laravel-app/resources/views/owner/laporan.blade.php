@@ -32,18 +32,18 @@
     </div>
 
     <!-- Filter & Action Controls -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             
-            <!-- Filter Form: Tanggal & Jenis Transaksi -->
-            <form action="{{ route('owner.laporan') }}" method="GET" class="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <!-- Filter Form: Tanggal & Jenis Transaksi (Auto-Submit on Change) -->
+            <form action="{{ route('owner.laporan') }}" method="GET" class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <!-- Start Date -->
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Dari Tanggal:
                     </label>
-                    <input type="date" name="start_date" value="{{ $startDate }}"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition-all">
+                    <input type="date" name="start_date" value="{{ $startDate }}" onchange="this.form.submit()"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                 </div>
 
                 <!-- End Date -->
@@ -51,44 +51,37 @@
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Sampai Tanggal:
                     </label>
-                    <input type="date" name="end_date" value="{{ $endDate }}"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition-all">
+                    <input type="date" name="end_date" value="{{ $endDate }}" onchange="this.form.submit()"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                 </div>
 
-                <!-- Jenis Transaksi Dropdown -->
+                <!-- Jenis Transaksi Dropdown & Reset -->
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Jenis Transaksi:
                     </label>
-                    <select name="jenis" 
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition-all">
-                        <option value="all" {{ $jenis === 'all' ? 'selected' : '' }}>Semua</option>
-                        <option value="Masuk" {{ $jenis === 'Masuk' ? 'selected' : '' }}>Stok Masuk</option>
-                        <option value="Keluar" {{ $jenis === 'Keluar' ? 'selected' : '' }}>Stok Keluar</option>
-                    </select>
-                </div>
-
-                <!-- Action Button Filter & Reset -->
-                <div class="flex items-center space-x-2">
-                    <button type="submit" 
-                            class="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all shadow-xs flex items-center justify-center space-x-1.5">
-                        <i data-lucide="filter" class="w-4 h-4"></i>
-                        <span>Filter</span>
-                    </button>
-                    @if($startDate || $endDate || ($jenis && $jenis !== 'all'))
-                        <a href="{{ route('owner.laporan') }}" title="Reset Filter" 
-                           class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        </a>
-                    @endif
+                    <div class="flex items-center space-x-2">
+                        <select name="jenis" onchange="this.form.submit()"
+                                class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                            <option value="all" {{ $jenis === 'all' ? 'selected' : '' }}>Semua Transaksi</option>
+                            <option value="Masuk" {{ $jenis === 'Masuk' ? 'selected' : '' }}>Stok Masuk</option>
+                            <option value="Keluar" {{ $jenis === 'Keluar' ? 'selected' : '' }}>Stok Keluar</option>
+                        </select>
+                        @if($startDate || $endDate || ($jenis && $jenis !== 'all'))
+                            <a href="{{ route('owner.laporan') }}" title="Reset Filter" 
+                               class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </form>
 
-            <!-- Export Buttons: Cetak PDF (Merah #DC2626) & Ekspor Excel (Hijau) -->
-            <div class="flex items-center space-x-2 pt-2 lg:pt-0">
+            <!-- Export Buttons: Cetak PDF (Merah #DC2626) & Ekspor Excel (Hijau) Sejajar Sempurna -->
+            <div class="flex items-center space-x-2 shrink-0">
                 <!-- Tombol Cetak PDF -->
                 <a href="{{ route('riwayat-stok.export.pdf', ['jenis' => $jenis, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all"
+                   class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all"
                    title="Cetak Dokumen PDF Laporan Transaksi">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak PDF</span>
@@ -96,7 +89,7 @@
 
                 <!-- Tombol Ekspor Excel -->
                 <a href="{{ route('riwayat-stok.export.excel', ['jenis' => $jenis, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition-all"
+                   class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all"
                    title="Unduh Lembar Kerja Excel">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     <span>Ekspor Excel</span>
@@ -136,19 +129,19 @@
                                         <i data-lucide="arrow-up-right" class="w-3 h-3 mr-1"></i> Stok Keluar
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
                                         <i data-lucide="refresh-cw" class="w-3 h-3 mr-1"></i> Penyesuaian
                                     </span>
                                 @endif
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-left font-mono font-bold text-xs text-blue-700">
+                            <td class="border border-gray-300 px-4 py-2 text-left font-mono font-bold text-xs text-[#DC2626]">
                                 {{ $item->kode_riwayat }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-left">
                                 <div class="font-bold text-slate-800">{{ $item->barang->nama_barang ?? $item->kode_barang }}</div>
                                 <div class="text-[11px] text-slate-400 font-mono">{{ $item->kode_barang }} &bull; {{ $item->barang->satuan ?? 'Unit' }}</div>
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-center font-mono font-extrabold {{ $item->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($item->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-blue-600') }}">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono font-extrabold {{ $item->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($item->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-slate-700') }}">
                                 {{ $item->jenis_transaksi === 'Keluar' ? '-' : '+' }}{{ $item->jumlah }} {{ $item->barang->satuan ?? 'Unit' }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-left text-xs text-slate-600 max-w-xs truncate">

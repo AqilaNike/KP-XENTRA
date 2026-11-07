@@ -3,22 +3,12 @@
 @section('title', 'Dashboard - CV Xentra Mesin Laundry')
 @section('header_title', 'Dashboard Operasional Stok')
 
-@section('header_badge')
-    <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-200">
-        Admin Operasional
-    </span>
-@endsection
-
 @section('content')
 <div class="space-y-6">
 
     <!-- 1. Welcome Banner (Clean White with Red Accents matching Prototype) -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-red-50 border border-red-200 rounded-full text-red-700 text-xs font-semibold mb-3">
-                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-red-600"></i>
-                <span class="tracking-wide">OPERASIONAL PALEMBANG &bull; {{ session('active_shift', 'SHIFT PAGI AKTIF') }}</span>
-            </div>
             <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Selamat Datang, {{ auth()->user()->name }}
             </h2>
@@ -28,34 +18,12 @@
         </div>
 
         <!-- Right Action Box inside Banner -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-            <div class="flex items-center space-x-2 px-3 py-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <div>
-                    <p class="text-[10px] uppercase font-bold text-slate-400">Status Stok</p>
-                    <p class="text-xs font-bold text-slate-700">Normal & Ter-update</p>
-                </div>
+        <div class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/70 flex-shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div>
+                <p class="text-[10px] uppercase font-bold text-slate-400">Status Stok</p>
+                <p class="text-xs font-bold text-slate-700">Normal & Ter-update</p>
             </div>
-
-            <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
-
-            <a href="{{ route('stok-masuk.create') }}"
-               class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors">
-                <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
-                <span>Stok Masuk</span>
-            </a>
-
-            <a href="{{ route('stok-keluar.create') }}"
-               class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors">
-                <i data-lucide="arrow-up-from-line" class="w-3.5 h-3.5"></i>
-                <span>Stok Keluar</span>
-            </a>
-
-            <a href="{{ route('barang.create') }}"
-               class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#dc2626] hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/30 transition-colors">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Tambah Barang</span>
-            </a>
         </div>
     </div>
 

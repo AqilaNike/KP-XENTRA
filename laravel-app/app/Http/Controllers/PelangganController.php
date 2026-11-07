@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pelanggan;
+use App\Models\LogAktivitas;
 
 class PelangganController extends Controller
 {
@@ -40,13 +41,19 @@ class PelangganController extends Controller
             'alamat' => 'nullable|string',
         ]);
 
-        Pelanggan::create([
+        $pelanggan = Pelanggan::create([
             'kode_pelanggan' => strtoupper(trim($request->kode_pelanggan)),
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
             'tanggal_join' => $request->tanggal_join ? $request->tanggal_join : now()->toDateString(),
             'alamat' => trim($request->alamat),
         ]);
+
+        LogAktivitas::catat(
+            'Data Pelanggan',
+            'Tambah',
+            'Menambahkan pelanggan baru [' . $pelanggan->kode_pelanggan . '] ' . $pelanggan->nama_pelanggan . '.'
+        );
 
         return redirect()->route('pelanggan.index')
             ->with('success', 'Data pelanggan / mitra laundry berhasil ditambahkan.');
@@ -70,6 +77,12 @@ class PelangganController extends Controller
             'alamat' => trim($request->alamat),
         ]);
 
+        LogAktivitas::catat(
+            'Data Pelanggan',
+            'Edit',
+            'Mengubah data pelanggan [' . $pelanggan->kode_pelanggan . '] ' . $pelanggan->nama_pelanggan . '.'
+        );
+
         return redirect()->route('pelanggan.index')
             ->with('success', 'Data pelanggan berhasil diperbarui.');
     }
@@ -82,7 +95,15 @@ class PelangganController extends Controller
             return back()->with('error', 'Gagal menghapus: Pelanggan [' . $pelanggan->nama_pelanggan . '] memiliki riwayat transaksi penerimaan barang.');
         }
 
+        $namaPlg = $pelanggan->nama_pelanggan;
+        $kodePlg = $pelanggan->kode_pelanggan;
         $pelanggan->delete();
+
+        LogAktivitas::catat(
+            'Data Pelanggan',
+            'Hapus',
+            'Menghapus pelanggan [' . $kodePlg . '] ' . $namaPlg . '.'
+        );
 
         return redirect()->route('pelanggan.index')
             ->with('success', 'Pelanggan berhasil dihapus.');

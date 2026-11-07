@@ -34,70 +34,79 @@
 
     <!-- Filter & Action Controls -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            
-            <!-- Search & Filters Form -->
-            <form action="{{ route('barang.index') }}" method="GET" class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <!-- Search Input -->
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                        <i data-lucide="search" class="w-4 h-4"></i>
-                    </div>
-                    <input type="text" name="search" value="{{ $search }}" 
-                           placeholder="Cari kode / nama barang..."
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+        <!-- Baris 1: Filter Form (Search, Kategori, Status, Tombol Ikon Filter) -->
+        <form action="{{ route('barang.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+            <!-- Search Input -->
+            <div class="lg:col-span-5 relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <i data-lucide="search" class="w-4 h-4"></i>
                 </div>
+                <input type="text" name="search" value="{{ $search }}" 
+                       placeholder="Cari kode / nama barang..."
+                       class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3.5 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+            </div>
 
-                <!-- Category Filter -->
-                <div>
-                    <select name="kategori" onchange="this.form.submit()"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
-                        <option value="all">Semua Kategori</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat }}" {{ $kategori === $cat ? 'selected' : '' }}>{{ $cat }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <!-- Category Filter -->
+            <div class="lg:col-span-3">
+                <select name="kategori" onchange="this.form.submit()"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all cursor-pointer">
+                    <option value="all">Semua Kategori</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat }}" {{ $kategori === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-                <!-- Status Filter -->
-                <div class="flex space-x-2">
-                    <select name="status" onchange="this.form.submit()"
-                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
-                        <option value="all">Semua Status Stok</option>
-                        <option value="Aman" {{ $status === 'Aman' ? 'selected' : '' }}>Aman (Hijau)</option>
-                        <option value="Menipis" {{ $status === 'Menipis' ? 'selected' : '' }}>Menipis (Kuning)</option>
-                        <option value="Kritis" {{ $status === 'Kritis' ? 'selected' : '' }}>Kritis (Merah)</option>
-                    </select>
-                    @if($search || ($kategori && $kategori !== 'all') || ($status && $status !== 'all'))
-                        <a href="{{ route('barang.index') }}" title="Reset Filter" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        </a>
-                    @endif
-                </div>
-            </form>
+            <!-- Status Filter & Tombol Ikon Filter -->
+            <div class="lg:col-span-4 flex items-center space-x-2">
+                <select name="status" onchange="this.form.submit()"
+                        class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all cursor-pointer">
+                    <option value="all">Semua Status Stok</option>
+                    <option value="Aman" {{ $status === 'Aman' ? 'selected' : '' }}>Aman (Hijau)</option>
+                    <option value="Menipis" {{ $status === 'Menipis' ? 'selected' : '' }}>Menipis (Kuning)</option>
+                    <option value="Kritis" {{ $status === 'Kritis' ? 'selected' : '' }}>Kritis (Merah)</option>
+                </select>
 
-            <!-- Action Buttons -->
+                <!-- Tombol Ikon Filter -->
+                <button type="submit" class="p-2.5 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white transition-all shadow-xs flex-shrink-0" title="Terapkan Filter">
+                    <i data-lucide="filter" class="w-4 h-4"></i>
+                </button>
+
+                @if($search || ($kategori && $kategori !== 'all') || ($status && $status !== 'all'))
+                    <a href="{{ route('barang.index') }}" title="Reset Filter" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center flex-shrink-0 transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        <!-- Baris 2: Action Buttons (Tertata rapi tidak numpuk) -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-500 font-medium">
+                Total item: <strong class="text-slate-800">{{ $allBarang->count() }}</strong> barang terdata
+            </div>
+
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('barang.create') }}" 
-                   class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all">
+                   class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all flex-shrink-0">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Tambah Barang</span>
                 </a>
                 
                 <a href="{{ route('barang.export.excel', ['kategori' => $kategori, 'status' => $status]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-xs sm:text-sm transition-all" title="Ekspor ke Excel">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                   class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 bg-white font-semibold text-xs sm:text-sm transition-all flex-shrink-0" title="Ekspor ke Excel">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
                     <span>Excel</span>
                 </a>
 
                 <a href="{{ route('barang.export.pdf', ['kategori' => $kategori, 'status' => $status]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-xs sm:text-sm transition-all" title="Cetak PDF">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
+                   class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl border border-rose-600 text-rose-700 hover:bg-rose-50 bg-white font-semibold text-xs sm:text-sm transition-all flex-shrink-0" title="Cetak PDF">
+                    <i data-lucide="printer" class="w-4 h-4 text-rose-600"></i>
                     <span>PDF</span>
                 </a>
 
                 <button @click="importModal = true" 
-                        class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all" title="Impor Data CSV">
+                        class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all flex-shrink-0" title="Impor Data CSV">
                     <i data-lucide="upload" class="w-4 h-4"></i>
                     <span>Impor CSV</span>
                 </button>
@@ -128,13 +137,13 @@
                             $badge = $b->status_badge;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 text-left font-mono font-bold text-xs text-slate-900">
-                                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{{ $b->kode_barang }}</span>
+                            <td class="border border-gray-300 px-4 py-2 text-left font-mono font-bold text-xs text-slate-800 whitespace-nowrap">
+                                {{ $b->kode_barang }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-left">
                                 <div class="font-bold text-slate-800">{{ $b->nama_barang }}</div>
                                 @if($b->spesifikasi)
-                                    <div class="text-xs text-slate-400 line-clamp-1 max-w-xs">{{ $b->spesifikasi }}</div>
+                                    <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">{{ $b->spesifikasi }}</div>
                                 @endif
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-left">

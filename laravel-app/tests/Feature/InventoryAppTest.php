@@ -201,4 +201,82 @@ class InventoryAppTest extends TestCase
         $response->assertDontSee('RATA-RATA');
         $response->assertDontSee('Rata-Rata');
     }
+
+    public function test_owner_can_access_laporan_stok_masuk_and_persediaan_tabs(): void
+    {
+        $owner = User::where('role', 'Owner')->first();
+
+        // 1. Owner can open stok-masuk index
+        $response = $this->actingAs($owner)->get('/stok-masuk');
+        $response->assertStatus(200);
+        $response->assertSee('Laporan Stok Masuk');
+
+        // 2. Owner can open persediaan
+        $resPersediaan = $this->actingAs($owner)->get('/laporan/persediaan');
+        $resPersediaan->assertStatus(200);
+        $resPersediaan->assertSee('Ringkasan Stok Terkini');
+
+        // 3. Tab stok menipis
+        $resMenipis = $this->actingAs($owner)->get('/laporan/persediaan?status=Menipis');
+        $resMenipis->assertStatus(200);
+        $resMenipis->assertSee('Laporan Stok Menipis');
+    }
+
+    public function test_log_aktivitas_recorded_on_edit_and_viewable_by_admin_and_owner(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+        $owner = User::where('role', 'Owner')->first();
+        $barang = Barang::first();
+
+        // Edit barang as admin
+        $resEdit = $this->actingAs($admin)->put('/barang/' . $barang->kode_barang, [
+            'nama_barang' => $barang->nama_barang . ' Revisi Audit',
+            'kategori' => $barang->kategori,
+            'spesifikasi' => 'Spesifikasi audit mesin laundry',
+            'satuan' => $barang->satuan,
+            'harga' => $barang->harga,
+            'stok' => $barang->stok,
+            'batas_minimum' => $barang->batas_minimum,
+        ]);
+        $resEdit->assertRedirect(route('barang.index'));
+
+        // Verify Log Aktivitas is recorded
+        $this->assertDatabaseHas('log_aktivitas', [
+            'modul' => 'Data Barang',
+            'aksi' => 'Edit',
+        ]);
+
+        // Admin can access log aktivitas
+        $resAdminLog = $this->actingAs($admin)->get('/log-aktivitas');
+        $resAdminLog->assertStatus(200);
+        $resAdminLog->assertSee('Catatan Log Aktivitas');
+
+        // Owner can also access log aktivitas
+        $resOwnerLog = $this->actingAs($owner)->get('/log-aktivitas');
+        $resOwnerLog->assertStatus(200);
+        $resOwnerLog->assertSee('Catatan Log Aktivitas');
+    }
+
+    public function test_user_can_update_own_account_settings(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+
+        // Admin opens pengaturan akun
+        $resPage = $this->actingAs($admin)->get('/users');
+        $resPage->assertStatus(200);
+        $resPage->assertSee('Pengaturan Akun');
+
+        // Admin updates username and password
+        $resUpdate = $this->actingAs($admin)->put('/users/' . $admin->id, [
+            'username' => 'admin_xentra_rev',
+            'name' => 'Admin Operasional Baru',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ]);
+
+        $resUpdate->assertRedirect(route('users.index'));
+        $admin->refresh();
+        $this->assertEquals('admin_xentra_rev', $admin->username);
+        $this->assertTrue(Hash::check('secret1234', $admin->password));
+    }
 }

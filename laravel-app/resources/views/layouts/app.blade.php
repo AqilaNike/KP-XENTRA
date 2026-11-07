@@ -124,19 +124,19 @@
         </div>
 
         <!-- Role Badge Indicator -->
-        <div class="px-4 pt-3 pb-1">
-            <div class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between {{ $isAdmin ? 'bg-red-950/40 border-red-800/50 text-red-300' : 'bg-amber-950/40 border-amber-800/50 text-amber-300' }}">
-                <div class="flex items-center space-x-2">
-                    <span class="w-2 h-2 rounded-full {{ $isAdmin ? 'bg-red-500 animate-pulse' : 'bg-amber-500' }}"></span>
-                    <span>Peran: {{ $isAdmin ? 'Admin Operasional' : 'Owner' }}</span>
-                </div>
-                @if($isOwner)
+        @if($isOwner)
+            <div class="px-4 pt-3 pb-1">
+                <div class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between bg-amber-950/40 border-amber-800/50 text-amber-300">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span>Owner</span>
+                    </div>
                     <span class="bg-amber-500 text-slate-900 text-[9px] font-bold px-1.5 py-0.5 rounded">
                         Hanya Pantau
                     </span>
-                @endif
+                </div>
             </div>
-        </div>
+        @endif
 
         <!-- Navigation Links -->
         <div class="flex-1 overflow-y-auto px-4 py-3 space-y-5">
@@ -217,10 +217,10 @@
                             <span>Pengaturan Akun</span>
                         </a>
 
-                        <a href="{{ route('password.reset') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('password.reset') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="key" class="w-5 h-5 {{ request()->routeIs('password.reset') ? 'text-white' : 'text-slate-400' }}"></i>
-                            <span>Reset Kata Sandi</span>
+                        <a href="{{ route('log-aktivitas.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('log-aktivitas.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="activity" class="w-5 h-5 {{ request()->routeIs('log-aktivitas.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Log Aktivitas</span>
                         </a>
                     </div>
                 </div>
@@ -245,10 +245,28 @@
                             <span>Laporan Persediaan & Stok</span>
                         </a>
 
+                        <a href="{{ route('stok-masuk.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('stok-masuk.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="arrow-down-to-line" class="w-5 h-5 {{ request()->routeIs('stok-masuk.*') ? 'text-white' : 'text-emerald-400' }}"></i>
+                            <span>Laporan Stok Masuk</span>
+                        </a>
+
                         <a href="{{ route('owner.laporan') }}" 
                            class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('owner.laporan*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="arrow-left-right" class="w-5 h-5 {{ request()->routeIs('owner.laporan*') ? 'text-white' : 'text-red-400' }}"></i>
                             <span>Laporan Transaksi</span>
+                        </a>
+
+                        <a href="{{ route('log-aktivitas.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('log-aktivitas.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="activity" class="w-5 h-5 {{ request()->routeIs('log-aktivitas.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Log Aktivitas</span>
+                        </a>
+
+                        <a href="{{ route('users.index') }}" 
+                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="settings" class="w-5 h-5 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>Pengaturan Akun</span>
                         </a>
                     </div>
                 </div>
@@ -272,12 +290,9 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-sm font-semibold text-white truncate">{{ $user->name ?? 'Pengguna' }}</p>
-                    <p class="text-[11px] text-slate-400 truncate">{{ session('active_shift', 'Shift Pagi Aktif') }}</p>
+                    <p class="text-[11px] text-slate-400 truncate">{{ $user->role ?? 'User' }}</p>
                 </div>
                 <div class="flex items-center space-x-1">
-                    <a href="{{ route('password.reset') }}" title="Reset / Ubah Kata Sandi" class="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-[#24272d] transition-colors">
-                        <i data-lucide="key" class="w-4 h-4"></i>
-                    </a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" title="Keluar dari sistem" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-[#24272d] transition-colors">
@@ -302,12 +317,7 @@
             </div>
 
             <div class="flex items-center space-x-3 sm:space-x-4">
-                <!-- Shift Pill -->
-                <div class="hidden lg:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
-                    <span>{{ session('active_shift', 'Shift Pagi (08:00 - 17:00 WIB)') }}</span>
-                </div>
-
+                @if(!$isOwner)
                 <!-- Stock Alert Bell Notification -->
                 <div class="relative" x-data="{ open: false }">
                     <button @click="open = !open" class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
@@ -354,6 +364,7 @@
                         @endif
                     </div>
                 </div>
+                @endif
 
                 <!-- User Quick Info -->
                 <div class="flex items-center space-x-2.5 pl-3 border-l border-slate-200">

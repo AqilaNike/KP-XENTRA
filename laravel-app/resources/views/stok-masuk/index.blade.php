@@ -12,8 +12,41 @@
 @section('content')
 <div class="space-y-6">
 
+    <!-- Tab Navigasi Laporan (Deretan Tab Teks Horizontal) -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- Tab 1: Ringkasan Stok Terkini -->
+            <a href="{{ route('laporan.persediaan') }}" 
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Ringkasan Stok Terkini</span>
+            </a>
+
+            <!-- Tab 2: History Pengeluaran per Bulan -->
+            <a href="{{ route('laporan.index') }}" 
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                <span>History Pengeluaran per Bulan</span>
+            </a>
+
+            <!-- Tab 3: Laporan Stok Masuk (Aktif) -->
+            <a href="{{ route('stok-masuk.index') }}" 
+               class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
+                <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
+                <span>Laporan Stok Masuk</span>
+            </a>
+
+            <!-- Tab 4: Laporan Stok Menipis -->
+            <a href="{{ route('laporan.persediaan', ['status' => 'Menipis']) }}" 
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                <span>Laporan Stok Menipis</span>
+            </a>
+        </div>
+    </div>
+
     <!-- Top KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Unit Masuk (Bulan Ini)</span>
             <span class="text-3xl font-extrabold text-emerald-600 mt-1 block">+{{ number_format($totalMasukBulanIni) }} Unit</span>
@@ -23,16 +56,6 @@
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Transaksi Penerimaan</span>
             <span class="text-3xl font-extrabold text-slate-800 mt-1 block">{{ $totalTransaksiBulanIni }} Faktur Masuk</span>
             <span class="text-xs text-slate-400 mt-1 block">Dari Pemasok Resmi</span>
-        </div>
-        <div class="bg-gradient-to-tr from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-md flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-emerald-200 uppercase tracking-wider block">Pencatatan Masuk</span>
-                <span class="text-lg font-bold text-white mt-1 block">Ada Pengiriman Baru?</span>
-                <p class="text-xs text-emerald-100 mt-0.5">Input faktur & surat jalan pemasok</p>
-            </div>
-            <a href="{{ route('stok-masuk.create') }}" class="px-4 py-2 bg-white text-emerald-700 font-bold text-xs rounded-xl hover:bg-emerald-50 shadow transition-all">
-                Input Sekarang
-            </a>
         </div>
     </div>
 
@@ -60,8 +83,8 @@
                     <input type="date" name="end_date" value="{{ $endDate }}" 
                            placeholder="Sampai Tanggal"
                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
-                    <button type="submit" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold">
-                        Filter
+                    <button type="submit" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold" title="Filter">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
                     </button>
                     @if($search || $startDate || $endDate)
                         <a href="{{ route('stok-masuk.index') }}" title="Reset" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
@@ -71,11 +94,13 @@
                 </div>
             </form>
 
-            <a href="{{ route('stok-masuk.create') }}" 
-               class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition-all flex-shrink-0">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>Input Stok Masuk Baru</span>
-            </a>
+            @if(auth()->user()->role === 'Admin')
+                <a href="{{ route('stok-masuk.create') }}" 
+                   class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition-all flex-shrink-0">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Input Stok Masuk Baru</span>
+                </a>
+            @endif
         </div>
     </div>
 

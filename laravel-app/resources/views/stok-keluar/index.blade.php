@@ -13,7 +13,7 @@
 <div class="space-y-6">
 
     <!-- Top KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Unit Terdistribusi (Bulan Ini)</span>
             <span class="text-3xl font-extrabold text-amber-600 mt-1 block">-{{ number_format($totalKeluarBulanIni) }} Unit</span>
@@ -23,16 +23,6 @@
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Faktur Pengeluaran / Surat Jalan</span>
             <span class="text-3xl font-extrabold text-slate-800 mt-1 block">{{ $totalFakturBulanIni }} Transaksi</span>
             <span class="text-xs text-slate-400 mt-1 block">Terkirim ke Mitra & Pelanggan</span>
-        </div>
-        <div class="bg-gradient-to-tr from-amber-600 to-orange-700 rounded-2xl p-5 text-white shadow-md flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-amber-200 uppercase tracking-wider block">Pencatatan Keluar</span>
-                <span class="text-lg font-bold text-white mt-1 block">Kirim / Pasang Mesin?</span>
-                <p class="text-xs text-amber-100 mt-0.5">Validasi kecukupan stok otomatis</p>
-            </div>
-            <a href="{{ route('stok-keluar.create') }}" class="px-4 py-2 bg-white text-amber-700 font-bold text-xs rounded-xl hover:bg-amber-50 shadow transition-all">
-                Input Keluar
-            </a>
         </div>
     </div>
 
@@ -60,8 +50,8 @@
                     <input type="date" name="end_date" value="{{ $endDate }}" 
                            placeholder="Sampai Tanggal"
                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
-                    <button type="submit" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold">
-                        Filter
+                    <button type="submit" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold" title="Filter Data">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
                     </button>
                     @if($search || $startDate || $endDate)
                         <a href="{{ route('stok-keluar.index') }}" title="Reset" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
@@ -86,7 +76,7 @@
                 <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                         <th class="border border-gray-300 px-4 py-2">No. Transaksi</th>
-                        <th class="border border-gray-300 px-4 py-2">Tanggal Keluar</th>
+                        <th class="border border-gray-300 px-4 py-2">Tanggal & Jam Keluar</th>
                         <th class="border border-gray-300 px-4 py-2">Pelanggan / Mitra</th>
                         <th class="border border-gray-300 px-4 py-2">Item & Rincian</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Total Unit</th>
@@ -100,11 +90,12 @@
                             $totalQty = $item->details->sum('jumlah');
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-amber-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-amber-700 whitespace-nowrap">
                                 {{ $item->kode_keluar }}
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700">
-                                {{ $item->tanggal_keluar ? $item->tanggal_keluar->format('d/m/Y') : '-' }}
+                            <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700 whitespace-nowrap">
+                                <div class="font-semibold text-slate-800">{{ $item->tanggal_keluar ? $item->tanggal_keluar->format('d/m/Y') : '-' }}</div>
+                                <div class="text-[11px] text-slate-400 font-mono mt-0.5">{{ $item->created_at ? $item->created_at->format('H:i') . ' WIB' : '-' }}</div>
                             </td>
                             <td class="border border-gray-300 px-4 py-2">
                                 <div class="font-bold text-slate-800 text-xs">{{ $item->pelanggan->nama_pelanggan ?? $item->kode_pelanggan }}</div>

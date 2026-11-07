@@ -11,6 +11,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\LogAktivitasController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,16 +43,28 @@ Route::post('/reset-password', [AuthController::class, 'processResetPassword'])-
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Laporan Persediaan & Ekspor - Bersama (Admin & Owner)
+    // Fitur Bersama (Dapat diakses Admin & Owner)
     Route::middleware('role:Admin,Owner')->group(function () {
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/persediaan', [LaporanController::class, 'persediaan'])->name('laporan.persediaan');
         Route::get('/laporan/persediaan/pdf', [LaporanController::class, 'cetakPdf'])->name('laporan.persediaan.pdf');
         Route::get('/laporan/persediaan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.persediaan.excel');
         
-        // Ekspor Transaksi Mutasi (Admin & Owner)
+        // Laporan Stok Masuk (Dapat dibuka oleh Owner & Admin)
+        Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
+        Route::get('/stok-masuk/{id}', [StokMasukController::class, 'show'])->name('stok-masuk.show');
+
+        // Audit Trail Riwayat Mutasi (Admin & Owner)
+        Route::get('/riwayat-stok', [RiwayatStokController::class, 'index'])->name('riwayat-stok.index');
         Route::get('/riwayat-stok/export/pdf', [RiwayatStokController::class, 'exportPdf'])->name('riwayat-stok.export.pdf');
         Route::get('/riwayat-stok/export/excel', [RiwayatStokController::class, 'exportExcel'])->name('riwayat-stok.export.excel');
+
+        // Log Aktivitas (Hanya dapat dilihat oleh Admin & Owner)
+        Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])->name('log-aktivitas.index');
+
+        // Pengaturan Akun Pribadi (Hanya mengatur akun sendiri)
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::put('/users/{id?}', [UserController::class, 'update'])->name('users.update');
     });
 
     // -------------------------------------------------------------
@@ -72,22 +85,15 @@ Route::middleware('auth')->group(function () {
         Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
         Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
 
-        // Transaksi Stok Masuk
-        Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
+        // Input Transaksi Stok Masuk
         Route::get('/stok-masuk/create', [StokMasukController::class, 'create'])->name('stok-masuk.create');
         Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
-        Route::get('/stok-masuk/{id}', [StokMasukController::class, 'show'])->name('stok-masuk.show');
 
         // Transaksi Stok Keluar
         Route::get('/stok-keluar', [StokKeluarController::class, 'index'])->name('stok-keluar.index');
         Route::get('/stok-keluar/create', [StokKeluarController::class, 'create'])->name('stok-keluar.create');
         Route::post('/stok-keluar', [StokKeluarController::class, 'store'])->name('stok-keluar.store');
         Route::get('/stok-keluar/{id}', [StokKeluarController::class, 'show'])->name('stok-keluar.show');
-
-        // Riwayat Stok / Audit Trail Mutasi
-        Route::get('/riwayat-stok', [RiwayatStokController::class, 'index'])->name('riwayat-stok.index');
-        Route::get('/riwayat-stok/export/pdf', [RiwayatStokController::class, 'exportPdf'])->name('riwayat-stok.export.pdf');
-        Route::get('/riwayat-stok/export/excel', [RiwayatStokController::class, 'exportExcel'])->name('riwayat-stok.export.excel');
 
         // Data Pemasok
         Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
@@ -100,12 +106,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/pelanggan', [PelangganController::class, 'store'])->name('pelanggan.store');
         Route::put('/pelanggan/{id}', [PelangganController::class, 'update'])->name('pelanggan.update');
         Route::delete('/pelanggan/{id}', [PelangganController::class, 'destroy'])->name('pelanggan.destroy');
-
-        // Manajemen User
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
-        Route::post('/users', [UserController::class, 'store'])->name('users.store');
-        Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
-        Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 
     // -------------------------------------------------------------

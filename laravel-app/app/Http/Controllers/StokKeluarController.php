@@ -8,6 +8,7 @@ use App\Models\DetailStokKeluar;
 use App\Models\Barang;
 use App\Models\Pelanggan;
 use App\Models\RiwayatStok;
+use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -170,6 +171,12 @@ class StokKeluarController extends Controller
 
                 $detailIndex++;
             }
+
+            LogAktivitas::catat(
+                'Stok Keluar',
+                'Tambah',
+                "Mencatat transaksi pengeluaran stok [{$stokKeluar->kode_keluar}] untuk pelanggan [{$stokKeluar->kode_pelanggan}] berisi " . count($items) . " jenis barang."
+            );
         });
 
         return redirect()->route('stok-keluar.index')

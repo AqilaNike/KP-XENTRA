@@ -8,9 +8,14 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class RiwayatExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class RiwayatExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles, WithColumnFormatting
 {
     protected $jenis;
     protected $startDate;
@@ -53,7 +58,7 @@ class RiwayatExport implements FromCollection, WithHeadings, WithMapping, Should
             'Jumlah',
             'Stok Sebelum',
             'Stok Sesudah',
-            'Admin / User',
+            'Admin / Pengguna',
             'Keterangan / Referensi',
         ];
     }
@@ -69,24 +74,76 @@ class RiwayatExport implements FromCollection, WithHeadings, WithMapping, Should
             $row->kode_barang,
             $row->barang ? $row->barang->nama_barang : '-',
             $row->jenis_transaksi,
-            $row->jumlah,
-            $row->stok_sebelum,
-            $row->stok_sesudah,
+            (int) $row->jumlah,
+            (int) $row->stok_sebelum,
+            (int) $row->stok_sesudah,
             $row->user ? $row->user->name : 'Sistem',
             $row->keterangan ?? '-',
         ];
     }
 
-    public function styles(Worksheet $sheet)
+    public function columnFormats(): array
     {
         return [
-            1 => [
-                'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['argb' => 'FF1E3A8A'],
-                ],
-            ],
+            'F' => '#,##0',
+            'G' => '#,##0',
+            'H' => '#,##0',
         ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        $highestRow = $sheet->getHighestRow();
+        $highestCol = 'J';
+
+        // Header Row Style
+        $sheet->getRowDimension(1)->setRowHeight(28);
+        $sheet->getStyle('A1:J1')->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'color' => ['argb' => 'FFFFFFFF'],
+                'size' => 11,
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['argb' => 'FFDC2626'], // Merah CV Xentra
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true,
+            ],
+        ]);
+
+        if ($highestRow > 1) {
+            // Style All Data Rows
+            for ($row = 2; $row <= $highestRow; $row++) {
+                $sheet->getRowDimension($row)->setRowHeight(20);
+            }
+
+            // Alignments
+            $sheet->getStyle("A2:A{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("B2:B{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("C2:C{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("E2:E{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("F2:F{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("G2:G{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("H2:H{$highestRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            // Vertical Center for All Data Cells
+            $sheet->getStyle("A2:{$highestCol}{$highestRow}")->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+
+            // Thin Borders
+            $sheet->getStyle("A1:{$highestCol}{$highestRow}")->applyFromArray([
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        'color' => ['argb' => 'FFD1D5DB'],
+                    ],
+                ],
+            ]);
+        }
+
+        return [];
     }
 }

@@ -7,6 +7,7 @@ use App\Models\StokMasuk;
 use App\Models\Barang;
 use App\Models\Pemasok;
 use App\Models\RiwayatStok;
+use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -139,6 +140,12 @@ class StokMasukController extends Controller
                 'tanggal' => now(),
                 'keterangan' => "Penerimaan [{$request->kode_masuk}] dari {$request->kode_pemasok}: " . ($request->keterangan ?? '-'),
             ]);
+
+            LogAktivitas::catat(
+                'Stok Masuk',
+                'Tambah',
+                "Mencatat stok masuk [{$request->kode_masuk}] sebanyak {$jumlah} unit untuk barang [{$barang->kode_barang}] {$barang->nama_barang}."
+            );
         });
 
         return redirect()->route('stok-masuk.index')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pemasok;
+use App\Models\LogAktivitas;
 
 class PemasokController extends Controller
 {
@@ -42,13 +43,19 @@ class PemasokController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        Pemasok::create([
+        $pemasok = Pemasok::create([
             'kode_pemasok' => strtoupper(trim($request->kode_pemasok)),
             'nama_pemasok' => trim($request->nama_pemasok),
             'kontak' => trim($request->kontak),
             'alamat' => trim($request->alamat),
             'keterangan' => trim($request->keterangan),
         ]);
+
+        LogAktivitas::catat(
+            'Data Pemasok',
+            'Tambah',
+            'Menambahkan mitra pemasok baru [' . $pemasok->kode_pemasok . '] ' . $pemasok->nama_pemasok . '.'
+        );
 
         return redirect()->route('pemasok.index')
             ->with('success', 'Data pemasok berhasil ditambahkan.');
@@ -72,6 +79,12 @@ class PemasokController extends Controller
             'keterangan' => trim($request->keterangan),
         ]);
 
+        LogAktivitas::catat(
+            'Data Pemasok',
+            'Edit',
+            'Mengubah informasi data pemasok [' . $pemasok->kode_pemasok . '] ' . $pemasok->nama_pemasok . '.'
+        );
+
         return redirect()->route('pemasok.index')
             ->with('success', 'Data pemasok berhasil diperbarui.');
     }
@@ -84,7 +97,15 @@ class PemasokController extends Controller
             return back()->with('error', 'Gagal menghapus: Pemasok [' . $pemasok->nama_pemasok . '] memiliki riwayat transaksi pengiriman stok.');
         }
 
+        $namaPms = $pemasok->nama_pemasok;
+        $kodePms = $pemasok->kode_pemasok;
         $pemasok->delete();
+
+        LogAktivitas::catat(
+            'Data Pemasok',
+            'Hapus',
+            'Menghapus pemasok [' . $kodePms . '] ' . $namaPms . '.'
+        );
 
         return redirect()->route('pemasok.index')
             ->with('success', 'Pemasok berhasil dihapus.');

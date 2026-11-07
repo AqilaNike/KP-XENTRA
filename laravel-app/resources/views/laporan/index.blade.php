@@ -212,7 +212,7 @@
                             </td>
 
                             <!-- SPESIFIKASI (Rata Kiri) -->
-                            <td class="border border-gray-300 px-4 py-2 text-left text-[11px] text-slate-500 max-w-xs line-clamp-2">
+                            <td class="border border-gray-300 px-4 py-2 text-left text-[11px] text-slate-600">
                                 {{ $item->barang->spesifikasi ?? '-' }}
                             </td>
 
