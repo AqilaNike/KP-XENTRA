@@ -279,4 +279,14 @@ class InventoryAppTest extends TestCase
         $this->assertEquals('admin_xentra_rev', $admin->username);
         $this->assertTrue(Hash::check('secret1234', $admin->password));
     }
+
+    public function test_riwayat_stok_page_renders_successfully(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+
+        $response = $this->actingAs($admin)->get('/riwayat-stok');
+        $response->assertStatus(200);
+        $response->assertSee('Audit Trail Log Mutasi Persediaan');
+        $response->assertSee('Tipe Mutasi');
+    }
 }
