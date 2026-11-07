@@ -71,10 +71,26 @@ class DashboardController extends Controller
             return $b->status_stok === 'Kritis' || $b->status_stok === 'Menipis';
         })->count();
 
-        // 4. Data Mutasi Per Bulan untuk Chart.js (5 Bulan Terakhir)
-        $chartLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei'];
-        $chartMasuk = [420, 510, 680, 740, 845];
-        $chartKeluar = [380, 460, 590, 710, 695];
+        // 4. Data mutasi bulanan aktual untuk lima bulan terakhir
+        $firstChartMonth = Carbon::now()->startOfMonth()->subMonths(4);
+        $chartMonths = collect(range(0, 4))
+            ->map(fn ($offset) => $firstChartMonth->copy()->addMonths($offset));
+
+        $chartLabels = $chartMonths->map(fn (Carbon $month) => $month->translatedFormat('M'))->all();
+        $chartMasuk = $chartMonths->map(function (Carbon $month) {
+            return StokMasuk::whereBetween('tanggal_masuk', [
+                $month->copy()->startOfMonth()->toDateString(),
+                $month->copy()->endOfMonth()->toDateString(),
+            ])->sum('jumlah');
+        })->all();
+        $chartKeluar = $chartMonths->map(function (Carbon $month) {
+            return DetailStokKeluar::whereHas('stokKeluar', function ($query) use ($month) {
+                $query->whereBetween('tanggal_keluar', [
+                    $month->copy()->startOfMonth()->toDateString(),
+                    $month->copy()->endOfMonth()->toDateString(),
+                ]);
+            })->sum('jumlah');
+        })->all();
 
         $totalMasukPeriode = array_sum($chartMasuk);
         $totalKeluarPeriode = array_sum($chartKeluar);

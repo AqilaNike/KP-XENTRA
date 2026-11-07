@@ -201,6 +201,7 @@
                                id="username" 
                                name="username" 
                                value="{{ old('username')}}" 
+                               autocomplete="username"
                                required 
                                class="w-full bg-[#FFFFFF] border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-mono text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-[#D97706] transition-all"
                                placeholder="Masukkan username...">
@@ -215,7 +216,7 @@
                             <input type="password" 
                                    id="password" 
                                    name="password" 
-                                   value="123456" 
+                                   autocomplete="current-password"
                                    required 
                                    class="w-full bg-[#FFFFFF] border border-gray-300 rounded-xl pl-4 pr-11 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-[#D97706] transition-all"
                                    placeholder="Masukkan kata sandi...">
@@ -236,7 +237,6 @@
                         <label class="flex items-center space-x-2 cursor-pointer text-gray-600 hover:text-gray-900 select-none">
                             <input type="checkbox" 
                                    name="remember" 
-                                   checked
                                    class="w-4 h-4 rounded border-gray-300 accent-[#DC2626] text-[#DC2626] focus:ring-[#D97706]">
                             <span>Ingat Saya</span>
                         </label>

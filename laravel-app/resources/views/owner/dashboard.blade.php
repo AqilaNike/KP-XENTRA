@@ -266,7 +266,7 @@
                         <div>
                             <div class="flex items-center space-x-2">
                                 <span class="font-mono font-bold text-slate-700">{{ $log->kode_riwayat }}</span>
-                                <span class="text-slate-400">&bull; {{ $log->tanggal ? $log->tanggal->format('H:i WIB') : '-' }}</span>
+                                <span class="text-slate-400">&bull; {{ $log->tanggal ? $log->tanggal->timezone('Asia/Jakarta')->format('H:i') . ' WIB' : '-' }}</span>
                             </div>
                             <h4 class="font-semibold text-slate-800 mt-0.5">{{ $log->barang->nama_barang ?? $log->kode_barang }}</h4>
                             <p class="text-[11px] text-slate-500 mt-0.5">Oleh: <strong>{{ $log->user->name ?? 'Admin' }}</strong> ({{ $log->keterangan ?? '-' }})</p>
