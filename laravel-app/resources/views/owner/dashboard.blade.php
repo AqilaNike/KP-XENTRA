@@ -4,7 +4,7 @@
 @section('header_title', 'Pemantauan Eksekutif & Valuasi Persediaan')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         Owner (Bapak Hendra)
     </span>
 @endsection
@@ -48,7 +48,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Valuasi Persediaan Total</span>
-                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="wallet" class="w-5 h-5"></i>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                 </span>
             </div>
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span class="text-emerald-600 font-semibold flex items-center">
+                <span class="text-slate-700 font-semibold flex items-center">
                     <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-0.5"></i> Aset Likuid
                 </span>
                 <span class="text-slate-400">Gudang Palembang</span>
@@ -69,7 +69,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Jenis Barang</span>
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="boxes" class="w-5 h-5"></i>
                 </div>
             </div>
@@ -87,7 +87,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Unit Mesin Siap Jual</span>
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="cpu" class="w-5 h-5"></i>
                 </div>
             </div>
@@ -105,7 +105,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Perhatian Minimum Stok</span>
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
             </div>
@@ -132,8 +132,8 @@
                         <p class="text-xs text-slate-500 mt-0.5">Volume Unit Masuk (Inbound) vs Unit Keluar (Outbound)</p>
                     </div>
                     <div class="flex items-center space-x-3 text-xs font-semibold">
-                        <span class="flex items-center text-emerald-600">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span> Stok Masuk
+                        <span class="flex items-center text-slate-800">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-800 mr-1.5"></span> Stok Masuk
                         </span>
                         <span class="flex items-center text-red-600">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] mr-1.5"></span> Stok Keluar
@@ -147,13 +147,13 @@
             </div>
 
             <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4 text-center">
-                <div class="p-2 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                <div class="p-2 rounded-xl bg-white border border-slate-200">
                     <span class="text-[11px] font-bold text-slate-500 block uppercase">Total Masuk Periode Ini</span>
-                    <span class="text-lg font-black text-emerald-700 font-mono">+{{ number_format($totalMasukPeriode) }} Unit</span>
+                    <span class="text-lg font-black text-slate-900 font-mono">+{{ number_format($totalMasukPeriode) }} Unit</span>
                 </div>
-                <div class="p-2 rounded-xl bg-red-50/60 border border-red-100">
+                <div class="p-2 rounded-xl bg-white border border-slate-200">
                     <span class="text-[11px] font-bold text-slate-500 block uppercase">Total Keluar Periode Ini</span>
-                    <span class="text-lg font-black text-red-700 font-mono">-{{ number_format($totalKeluarPeriode) }} Unit</span>
+                    <span class="text-lg font-black text-slate-900 font-mono">-{{ number_format($totalKeluarPeriode) }} Unit</span>
                 </div>
             </div>
         </div>
@@ -225,7 +225,7 @@
                     @php
                         $isCritical = $item->status_stok === 'Kritis';
                     @endphp
-                    <div class="p-3 rounded-xl border {{ $isCritical ? 'bg-red-50/40 border-red-200' : 'bg-amber-50/40 border-amber-200' }} flex items-center justify-between">
+                    <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
                         <div>
                             <div class="flex items-center space-x-2">
                                 <span class="font-mono text-xs font-bold text-slate-700">{{ $item->kode_barang }}</span>
@@ -272,7 +272,7 @@
                             <p class="text-[11px] text-slate-500 mt-0.5">Oleh: <strong>{{ $log->user->name ?? 'Admin' }}</strong> ({{ $log->keterangan ?? '-' }})</p>
                         </div>
                         <div class="text-right">
-                            <span class="font-mono font-bold {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : 'text-red-600' }}">
+                            <span class="font-mono font-bold text-slate-800">
                                 {{ $log->jenis_transaksi === 'Keluar' ? '-' : '+' }}{{ $log->jumlah }} Unit
                             </span>
                             <span class="text-[10px] text-slate-400 block">Saldo: {{ $log->stok_sesudah }}</span>

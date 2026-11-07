@@ -4,7 +4,7 @@
 @section('header_title', 'Data Barang')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         {{ $allBarang->count() }} Data Ditemukan
     </span>
 @endsection

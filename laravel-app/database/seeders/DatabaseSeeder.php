@@ -90,27 +90,35 @@ class DatabaseSeeder extends Seeder
                 'kontak' => '0852-6789-0011',
                 'tanggal_join' => '2024-02-15',
                 'alamat' => 'Jl. Demang Lebar Daun No. 12, Palembang',
+                'status_member' => 'Member',
+                'potongan_persen' => 10,
             ],
             [
                 'kode_pelanggan' => 'PLG-002',
                 'nama_pelanggan' => 'Koin Laundry Plaju Palembang',
                 'kontak' => '0819-2233-4455',
-                'tanggal_join' => '2024-05-20',
+                'tanggal_join' => null,
                 'alamat' => 'Jl. DI Panjaitan, Plaju, Palembang',
+                'status_member' => 'Non-member',
+                'potongan_persen' => 0,
             ],
             [
                 'kode_pelanggan' => 'PLG-003',
                 'nama_pelanggan' => 'Hotel Santika Premiere Palembang',
                 'kontak' => '0711-567890',
-                'tanggal_join' => '2024-08-10',
+                'tanggal_join' => null,
                 'alamat' => 'Jl. Mayjen HM Ryacudu, Palembang',
+                'status_member' => 'Non-member',
+                'potongan_persen' => 0,
             ],
             [
                 'kode_pelanggan' => 'PLG-004',
                 'nama_pelanggan' => 'Mitra Klin Sukarami',
                 'kontak' => '0813-7788-9900',
-                'tanggal_join' => '2025-01-12',
+                'tanggal_join' => null,
                 'alamat' => 'Jl. Kol. H. Burlian Km 9, Palembang',
+                'status_member' => 'Non-member',
+                'potongan_persen' => 0,
             ],
         ];
 
@@ -256,7 +264,7 @@ class DatabaseSeeder extends Seeder
                 'tanggal_masuk' => Carbon::now()->subDays(10)->toDateString(),
                 'jumlah' => 6,
                 'keterangan' => 'Penerimaan Batch 1 Mesin Cuci Huebsch (PO-2026-081)',
-                'stok_awal' => 6,
+                'stok_awal' => 7,
             ],
             [
                 'kode_masuk' => 'MSK-2026-002',
@@ -332,12 +340,26 @@ class DatabaseSeeder extends Seeder
 
         $detailIdx = 1;
         foreach ($stokKeluarData as $sk) {
+            $subtotal = collect($sk['barang'])->sum(function ($item) {
+                $barang = Barang::where('kode_barang', $item['kode_barang'])->firstOrFail();
+                return $item['jumlah'] * (float) $barang->harga;
+            });
+            $pelanggan = Pelanggan::where('kode_pelanggan', $sk['kode_pelanggan'])->firstOrFail();
+            $discountPercent = $pelanggan->status_member === 'Member'
+                ? (float) $pelanggan->potongan_persen
+                : 0;
+            $discount = round($subtotal * $discountPercent / 100, 2);
+
             $keluar = StokKeluar::create([
                 'kode_keluar' => $sk['kode_keluar'],
                 'kode_pelanggan' => $sk['kode_pelanggan'],
                 'kode_user' => $sk['kode_user'],
                 'tanggal_keluar' => $sk['tanggal_keluar'],
                 'keterangan' => $sk['keterangan'],
+                'subtotal' => $subtotal,
+                'potongan_persen' => $discountPercent,
+                'potongan' => $discount,
+                'total' => $subtotal - $discount,
             ]);
 
             foreach ($sk['barang'] as $item) {

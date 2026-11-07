@@ -4,7 +4,7 @@
 @section('header_title', 'Data Master Pemasok / Supplier')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         {{ $pemasokList->total() }} Pemasok Terdaftar
     </span>
 @endsection
@@ -20,7 +20,7 @@
             </div>
             <input type="text" name="search" value="{{ $search }}" 
                    placeholder="Cari kode, nama pemasok, kontak..."
-                   class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                   class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
         </form>
 
         <button @click="createModal = true" 
@@ -47,7 +47,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($pemasokList as $p)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-blue-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-slate-800">
                                 {{ $p->kode_pemasok }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 font-bold text-slate-800">
@@ -73,14 +73,14 @@
                                         alamat: '{{ addslashes($p->alamat) }}',
                                         keterangan: '{{ addslashes($p->keterangan ?? '') }}'
                                     }; editModal = true" 
-                                            class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-600 transition-colors" title="Edit">
+                                            class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </button>
                                     <form action="{{ route('pemasok.destroy', $p->kode_pemasok) }}" method="POST"
                                           onsubmit="return confirm('Hapus pemasok {{ $p->nama_pemasok }}?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition-colors" title="Hapus">
+                                        <button type="submit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors" title="Hapus">
                                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                                         </button>
                                     </form>
@@ -121,32 +121,32 @@
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kode Pemasok</label>
                     <input type="text" name="kode_pemasok" value="{{ $suggestedCode }}" required
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-blue-700 uppercase">
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-800 uppercase">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Pemasok / Perusahaan <span class="text-red-500">*</span></label>
                     <input type="text" name="nama_pemasok" required placeholder="PT / CV Supplier"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kontak / Telepon</label>
                     <input type="text" name="kontak" placeholder="0812-xxxx-xxxx / (021) xxx"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Kantor / Gudang</label>
                     <textarea name="alamat" rows="2" placeholder="Kota / Alamat lengkap"
-                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Keterangan / Catatan Pemasok</label>
                     <textarea name="keterangan" rows="2" placeholder="Informasi tempo pembayaran, garansi, lead time..."
-                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400"></textarea>
                 </div>
 
                 <div class="flex items-center justify-end space-x-2 pt-2">
                     <button type="button" @click="createModal = false" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-[#dc2626] hover:bg-red-700 text-white rounded-xl shadow-md">Simpan Pemasok</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white rounded-xl shadow-md">Simpan Pemasok</button>
                 </div>
             </form>
         </div>
@@ -174,27 +174,27 @@
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Pemasok <span class="text-red-500">*</span></label>
                     <input type="text" name="nama_pemasok" x-model="activePemasok.nama" required
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kontak / Telepon</label>
                     <input type="text" name="kontak" x-model="activePemasok.kontak"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Kantor / Gudang</label>
                     <textarea name="alamat" rows="2" x-model="activePemasok.alamat"
-                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Keterangan / Catatan Pemasok</label>
                     <textarea name="keterangan" rows="2" x-model="activePemasok.keterangan" placeholder="Informasi tempo pembayaran, garansi, lead time..."
-                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400"></textarea>
                 </div>
 
                 <div class="flex items-center justify-end space-x-2 pt-2">
                     <button type="button" @click="editModal = false" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-[#dc2626] hover:bg-red-700 text-white rounded-xl shadow-md">Simpan Perubahan</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white rounded-xl shadow-md">Simpan Perubahan</button>
                 </div>
             </form>
         </div>

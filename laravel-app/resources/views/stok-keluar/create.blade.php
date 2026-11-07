@@ -6,7 +6,6 @@
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6" x-data="{
     pelanggan: '',
-    tanggal: '{{ date('Y-m-d') }}',
     items: [
         { kode_barang: '', jumlah: 1 }
     ],
@@ -15,8 +14,7 @@
             '{{ $b->kode_barang }}': {
                 nama: '{{ addslashes($b->nama_barang) }}',
                 stok: {{ $b->stok }},
-                satuan: '{{ $b->satuan }}',
-                harga: {{ $b->harga }}
+                satuan: '{{ $b->satuan }}'
             },
         @endforeach
     },
@@ -95,7 +93,7 @@
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Pelanggan / Mitra Laundry / Lokasi Instalasi <span class="text-red-500">*</span>
                 </label>
-                <select name="kode_pelanggan" required
+                <select name="kode_pelanggan" x-model="pelanggan" required
                         class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
                     <option value="">-- Pilih Pelanggan / Mitra CV Xentra --</option>
                     @foreach($pelangganList as $p)
@@ -105,7 +103,6 @@
                     @endforeach
                 </select>
             </div>
-
             <!-- Keterangan / Referensi Proyek -->
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">

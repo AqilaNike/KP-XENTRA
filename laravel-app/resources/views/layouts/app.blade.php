@@ -382,8 +382,8 @@
         <!-- FLASH NOTIFICATION ALERTS -->
         <div class="px-4 sm:px-8 pt-4">
             @if(session('success'))
-                <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start space-x-3 text-emerald-800 shadow-xs" role="alert">
-                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                <div class="mb-4 rounded-xl bg-slate-100 border border-slate-200 p-4 flex items-start space-x-3 text-slate-800 shadow-xs" role="alert">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5"></i>
                     <div class="flex-1 text-sm font-medium">
                         {{ session('success') }}
                     </div>

@@ -4,7 +4,7 @@
 @section('header_title', 'Audit Trail Log Mutasi Persediaan')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-[#DC2626] border border-red-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         {{ $logs->total() }} Log Audit Terverifikasi
     </span>
 @endsection
@@ -18,13 +18,13 @@
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Log Mutasi</span>
             <span class="text-2xl font-extrabold text-slate-800 mt-1 block">{{ $totalMutasi }} Catatan</span>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-emerald-200 bg-emerald-50/30 shadow-xs">
-            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Mutasi Masuk</span>
-            <span class="text-2xl font-extrabold text-emerald-600 mt-1 block">{{ $totalMasukCount }} Transaksi</span>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Mutasi Masuk</span>
+            <span class="text-2xl font-extrabold text-slate-800 mt-1 block">{{ $totalMasukCount }} Transaksi</span>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-amber-200 bg-amber-50/30 shadow-xs">
-            <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Mutasi Keluar</span>
-            <span class="text-2xl font-extrabold text-amber-600 mt-1 block">{{ $totalKeluarCount }} Transaksi</span>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Mutasi Keluar</span>
+            <span class="text-2xl font-extrabold text-slate-800 mt-1 block">{{ $totalKeluarCount }} Transaksi</span>
         </div>
         <div class="bg-white rounded-xl p-4 border border-slate-200 bg-slate-50/50 shadow-xs">
             <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block">Penyesuaian Manual</span>
@@ -130,7 +130,7 @@
                     @forelse($logs as $log)
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="border border-gray-300 px-4 py-2">
-                                <div class="font-mono font-bold text-xs text-[#DC2626]">{{ $log->kode_riwayat }}</div>
+                                <div class="font-mono font-bold text-xs text-slate-800">{{ $log->kode_riwayat }}</div>
                                 <div class="text-[11px] text-slate-400 mt-0.5">{{ $log->tanggal ? $log->tanggal->format('d/m/Y H:i:s') : '-' }}</div>
                             </td>
                             <td class="border border-gray-300 px-4 py-2">
@@ -152,7 +152,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-center font-mono font-extrabold {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($log->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-slate-700') }}">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-mono font-extrabold text-slate-800">
                                 {{ $log->jenis_transaksi === 'Keluar' ? '-' : '+' }}{{ $log->jumlah }} {{ $log->barang->satuan ?? 'Unit' }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center font-mono text-xs">

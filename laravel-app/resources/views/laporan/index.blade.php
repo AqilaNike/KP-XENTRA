@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Halaman Laporan')
-@section('header_title', 'Halaman Laporan')
+@section('title', 'Riwayat Pengeluaran Stok per Bulan')
+@section('header_title', 'Riwayat Pengeluaran Stok per Bulan')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-[#DC2626] border border-red-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         Rekapitulasi Audit
     </span>
 @endsection
@@ -16,10 +16,10 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                Halaman Laporan
+                Riwayat Pengeluaran Stok per Bulan
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-                Sistem pelaporan, rekapitulasi audit stok, dan arsip mutasi inventaris gudang CV Xentra Mesin Laundry Palembang.
+                Rekapitulasi barang keluar per periode, lengkap dengan tujuan dan admin pencatat.
             </p>
         </div>
 
@@ -27,7 +27,7 @@
         <div class="flex flex-wrap items-center gap-2.5">
             
             <!-- Form Filter Dropdown Bulan & Kategori -->
-            <form action="{{ route('laporan.index') }}" method="GET" id="filterForm" class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('laporan.pengeluaran') }}" method="GET" id="filterForm" class="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="search" value="{{ $search }}">
                 <input type="hidden" name="sort" value="{{ $sort }}">
 
@@ -35,6 +35,7 @@
                 <div class="relative">
                     <select name="bulan" onchange="document.getElementById('filterForm').submit()"
                             class="bg-slate-50 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all cursor-pointer">
+                        <option value="November 2026" {{ $bulan === 'November 2026' ? 'selected' : '' }}>November 2026</option>
                         <option value="Mei 2026" {{ $bulan === 'Mei 2026' ? 'selected' : '' }}>Mei 2026</option>
                         <option value="April 2026" {{ $bulan === 'April 2026' ? 'selected' : '' }}>April 2026</option>
                         <option value="Maret 2026" {{ $bulan === 'Maret 2026' ? 'selected' : '' }}>Maret 2026</option>
@@ -59,8 +60,9 @@
 
             <div class="h-7 w-px bg-slate-200 hidden sm:block mx-1"></div>
 
+            <div class="flex items-center gap-2 whitespace-nowrap">
             <!-- Tombol Aksi: Download PDF (#DC2626) -->
-            <a href="{{ route('riwayat-stok.export.pdf', ['jenis' => 'Keluar']) }}" 
+            <a href="{{ route('riwayat-stok.export.pdf', ['jenis' => 'Keluar', 'start_date' => $exportStartDate, 'end_date' => $exportEndDate]) }}"
                class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all"
                title="Download PDF Laporan">
                 <i data-lucide="file-text" class="w-4 h-4"></i>
@@ -68,10 +70,10 @@
             </a>
 
             <!-- Tombol Aksi: Ekspor Excel (Outline Hijau) -->
-            <a href="{{ route('riwayat-stok.export.excel', ['jenis' => 'Keluar']) }}" 
-               class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 bg-white font-semibold text-xs sm:text-sm shadow-xs transition-all"
+            <a href="{{ route('riwayat-stok.export.excel', ['jenis' => 'Keluar', 'start_date' => $exportStartDate, 'end_date' => $exportEndDate]) }}"
+               class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 bg-white font-semibold text-xs sm:text-sm shadow-xs transition-all"
                title="Ekspor Laporan ke Spreadsheet Excel">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-600"></i>
                 <span>Ekspor Excel</span>
             </a>
 
@@ -82,6 +84,7 @@
                 <i data-lucide="printer" class="w-4 h-4 text-gray-600"></i>
                 <span>Cetak Laporan</span>
             </button>
+            </div>
 
         </div>
     </div>
@@ -97,7 +100,7 @@
             </a>
 
             <!-- Tab 2: History Pengeluaran per Bulan (Status Aktif: Tombol Kapsul Merah #DC2626) -->
-            <a href="{{ route('laporan.index') }}" 
+            <a href="{{ route('laporan.pengeluaran') }}"
                class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
                 <i data-lucide="history" class="w-4 h-4"></i>
                 <span>History Pengeluaran per Bulan</span>
@@ -125,7 +128,7 @@
         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             
             <!-- Search Bar -->
-            <form action="{{ route('laporan.index') }}" method="GET" class="relative flex-1 max-w-md">
+            <form action="{{ route('laporan.pengeluaran') }}" method="GET" class="relative flex-1 max-w-md">
                 <input type="hidden" name="bulan" value="{{ $bulan }}">
                 <input type="hidden" name="kategori" value="{{ $kategori }}">
                 <input type="hidden" name="sort" value="{{ $sort }}">
@@ -144,15 +147,15 @@
                     Menampilkan <strong>{{ $pengeluaranList->total() }}</strong> entri data
                 </span>
 
-                <a href="{{ route('laporan.index', ['bulan' => $bulan, 'kategori' => $kategori, 'search' => $search, 'sort' => $sort === 'desc' ? 'asc' : 'desc']) }}" 
+                <a href="{{ route('laporan.pengeluaran', ['bulan' => $bulan, 'kategori' => $kategori, 'search' => $search, 'sort' => $sort === 'desc' ? 'asc' : 'desc']) }}"
                    class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all shadow-2xs"
                    title="Ubah Urutan Transaksi">
                     <i data-lucide="arrow-down-up" class="w-3.5 h-3.5 text-slate-500"></i>
                     <span>Sort: {{ $sort === 'asc' ? 'Terlama' : 'Terbaru' }}</span>
                 </a>
 
-                @if($search || ($kategori && $kategori !== 'all') || ($bulan && $bulan !== 'Mei 2026'))
-                    <a href="{{ route('laporan.index') }}" 
+                @if($search || ($kategori && $kategori !== 'all') || ($bulan && $bulan !== 'November 2026'))
+                    <a href="{{ route('laporan.pengeluaran') }}"
                        class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors" title="Reset Filter">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     </a>

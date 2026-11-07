@@ -17,10 +17,13 @@ class Pelanggan extends Model
         'kontak',
         'tanggal_join',
         'alamat',
+        'status_member',
+        'potongan_persen',
     ];
 
     protected $casts = [
         'tanggal_join' => 'date',
+        'potongan_persen' => 'decimal:2',
     ];
 
     public function stokKeluar()

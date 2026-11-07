@@ -4,7 +4,7 @@
 @section('header_title', 'Pengeluaran Stok Barang (Outbound)')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         Outbound Distribusi
     </span>
 @endsection
@@ -16,7 +16,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Unit Terdistribusi (Bulan Ini)</span>
-            <span class="text-3xl font-extrabold text-amber-600 mt-1 block">-{{ number_format($totalKeluarBulanIni) }} Unit</span>
+            <span class="text-3xl font-extrabold text-slate-900 mt-1 block">-{{ number_format($totalKeluarBulanIni) }} Unit</span>
             <span class="text-xs text-slate-400 mt-1 block">Periode {{ date('F Y') }}</span>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
@@ -62,7 +62,7 @@
             </form>
 
             <a href="{{ route('stok-keluar.create') }}" 
-               class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-amber-600/30 transition-all flex-shrink-0">
+               class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all flex-shrink-0">
                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                 <span>Input Stok Keluar Baru</span>
             </a>
@@ -90,7 +90,7 @@
                             $totalQty = $item->details->sum('jumlah');
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-amber-700 whitespace-nowrap">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-slate-800 whitespace-nowrap">
                                 {{ $item->kode_keluar }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700 whitespace-nowrap">
@@ -112,7 +112,7 @@
                                 </div>
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 font-mono">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 font-mono">
                                     -{{ $totalQty }} Unit
                                 </span>
                             </td>
@@ -121,7 +121,7 @@
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
                                 <a href="{{ route('stok-keluar.show', $item->kode_keluar) }}" 
-                                   class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 text-xs font-semibold transition-colors">
+                                   class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                     <span>Faktur</span>
                                 </a>

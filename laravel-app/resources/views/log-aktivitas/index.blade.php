@@ -4,7 +4,7 @@
 @section('header_title', 'Catatan Log Aktivitas & Riwayat Pengeditan')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-[#DC2626] border border-red-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         {{ $logs->total() }} Log Aktivitas Tercatat
     </span>
 @endsection
@@ -19,14 +19,14 @@
             <span class="text-3xl font-extrabold text-slate-800 mt-1 block">{{ $totalLogs }} Catatan</span>
             <span class="text-xs text-slate-400 mt-1 block">Aktivitas Operasional & Master Data</span>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-amber-200 bg-amber-50/20 shadow-xs">
-            <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Riwayat Pengeditan (Edit)</span>
-            <span class="text-3xl font-extrabold text-[#D97706] mt-1 block">{{ $totalEdits }} Perubahan</span>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Riwayat Pengeditan (Edit)</span>
+            <span class="text-3xl font-extrabold text-slate-800 mt-1 block">{{ $totalEdits }} Perubahan</span>
             <span class="text-xs text-slate-400 mt-1 block">Audit trail pembaruan data</span>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-red-200 bg-red-50/20 shadow-xs">
-            <span class="text-xs font-bold text-red-700 uppercase tracking-wider block">Penghapusan Data (Hapus)</span>
-            <span class="text-3xl font-extrabold text-[#DC2626] mt-1 block">{{ $totalHapus }} Catatan</span>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Penghapusan Data (Hapus)</span>
+            <span class="text-3xl font-extrabold text-slate-800 mt-1 block">{{ $totalHapus }} Catatan</span>
             <span class="text-xs text-slate-400 mt-1 block">Aksi krusial yang dipantau</span>
         </div>
     </div>
@@ -42,7 +42,7 @@
                     </div>
                     <input type="text" name="search" value="{{ $search }}" 
                            placeholder="Cari deskripsi, nama pengguna, atau modul..."
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
                 </div>
             </div>
 
@@ -51,7 +51,7 @@
                 <!-- Modul Filter -->
                 <div class="w-full sm:w-48">
                     <select name="modul" onchange="this.form.submit()"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
                         <option value="all">Semua Modul</option>
                         @foreach($modulList as $m)
                             <option value="{{ $m }}" {{ $modul === $m ? 'selected' : '' }}>{{ $m }}</option>
@@ -62,7 +62,7 @@
                 <!-- Aksi Filter -->
                 <div class="w-full sm:w-44">
                     <select name="aksi" onchange="this.form.submit()"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
                         <option value="all">Semua Aksi</option>
                         @foreach($aksiList as $a)
                             <option value="{{ $a }}" {{ $aksi === $a ? 'selected' : '' }}>{{ $a }}</option>
@@ -73,10 +73,10 @@
                 <!-- Date Range -->
                 <div class="flex items-center gap-1.5 w-full sm:w-auto">
                     <input type="date" name="start_date" value="{{ $startDate }}" title="Dari Tanggal"
-                           class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white">
+                           class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white">
                     <span class="text-slate-400 text-xs">s/d</span>
                     <input type="date" name="end_date" value="{{ $endDate }}" title="Sampai Tanggal"
-                           class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white">
+                           class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white">
                 </div>
 
                 <!-- Filter Icon & Reset Button -->
@@ -140,15 +140,15 @@
                             <!-- Aksi -->
                             <td class="border border-gray-300 px-4 py-2 text-center">
                                 @if($log->aksi === 'Tambah')
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                         <i data-lucide="plus" class="w-3 h-3 mr-1"></i> Tambah
                                     </span>
                                 @elseif($log->aksi === 'Edit' || $log->aksi === 'Update Profil')
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                         <i data-lucide="edit-3" class="w-3 h-3 mr-1"></i> {{ $log->aksi }}
                                     </span>
                                 @elseif($log->aksi === 'Hapus')
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-[#DC2626]">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                         <i data-lucide="trash-2" class="w-3 h-3 mr-1"></i> Hapus
                                     </span>
                                 @else

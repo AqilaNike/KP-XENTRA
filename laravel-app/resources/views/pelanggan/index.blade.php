@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-<div class="space-y-6" x-data="{ createModal: false, editModal: false, activePelanggan: {} }">
+<div class="space-y-6" x-data="{ createModal: false, editModal: false, activePelanggan: {}, newStatusMember: 'Non-member' }">
 
     <!-- Toolbar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -39,7 +39,9 @@
                         <th class="border border-gray-300 px-4 py-2">Kode Pelanggan</th>
                         <th class="border border-gray-300 px-4 py-2">Nama Pelanggan / Usaha</th>
                         <th class="border border-gray-300 px-4 py-2">Kontak / HP</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Tanggal Join</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Potongan (%)</th>
                         <th class="border border-gray-300 px-4 py-2">Alamat Outlet / Workshop</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
@@ -47,7 +49,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($pelangganList as $p)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-blue-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-slate-800">
                                 {{ $p->kode_pelanggan }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 font-bold text-slate-800">
@@ -56,8 +58,14 @@
                             <td class="border border-gray-300 px-4 py-2 text-xs font-mono text-slate-600">
                                 {{ $p->kontak ?? '-' }}
                             </td>
+                            <td class="border border-gray-300 px-4 py-2 text-center text-xs">
+                                {{ $p->status_member }}
+                            </td>
                             <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono text-slate-700 whitespace-nowrap">
                                 {{ $p->tanggal_join ? $p->tanggal_join->format('d/m/Y') : '-' }}
+                            </td>
+                            <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono text-slate-700">
+                                {{ number_format((float) $p->potongan_persen, 2) }}%
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600 max-w-xs truncate">
                                 {{ $p->alamat ?? '-' }}
@@ -69,7 +77,9 @@
                                         nama: '{{ addslashes($p->nama_pelanggan) }}',
                                         kontak: '{{ addslashes($p->kontak) }}',
                                         tanggal_join: '{{ $p->tanggal_join ? $p->tanggal_join->format('Y-m-d') : '' }}',
-                                        alamat: '{{ addslashes($p->alamat) }}'
+                                        alamat: '{{ addslashes($p->alamat) }}',
+                                        status_member: '{{ $p->status_member }}',
+                                        potongan_persen: '{{ (float) $p->potongan_persen }}'
                                     }; editModal = true" 
                                             class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-600 transition-colors" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
@@ -87,7 +97,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
+                            <td colspan="8" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 Tidak ada data pelanggan yang sesuai dengan pencarian.
                             </td>
                         </tr>
@@ -119,7 +129,7 @@
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kode Pelanggan</label>
                     <input type="text" name="kode_pelanggan" value="{{ $suggestedCode }}" required
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-blue-700 uppercase">
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-800 uppercase">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Pelanggan / Usaha <span class="text-red-500">*</span></label>
@@ -132,9 +142,24 @@
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status Pelanggan</label>
+                    <select name="status_member" x-model="newStatusMember" required
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
+                        <option value="Non-member">Non-member</option>
+                        <option value="Member">Member</option>
+                    </select>
+                </div>
+                <div x-show="newStatusMember === 'Member'">
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tanggal Join</label>
                     <input type="date" name="tanggal_join" value="{{ date('Y-m-d') }}"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                           :required="newStatusMember === 'Member'" :disabled="newStatusMember !== 'Member'"
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400">
+                </div>
+                <div x-show="newStatusMember === 'Member'">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Potongan (%)</label>
+                    <input type="number" name="potongan_persen" value="10" min="0" max="100" step="0.01"
+                           :required="newStatusMember === 'Member'" :disabled="newStatusMember !== 'Member'"
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Outlet / Domisili</label>
@@ -180,9 +205,24 @@
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status Pelanggan</label>
+                    <select name="status_member" x-model="activePelanggan.status_member" required
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
+                        <option value="Non-member">Non-member</option>
+                        <option value="Member">Member</option>
+                    </select>
+                </div>
+                <div x-show="activePelanggan.status_member === 'Member'">
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tanggal Join</label>
                     <input type="date" name="tanggal_join" x-model="activePelanggan.tanggal_join"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                           :required="activePelanggan.status_member === 'Member'" :disabled="activePelanggan.status_member !== 'Member'"
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
+                </div>
+                <div x-show="activePelanggan.status_member === 'Member'">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Potongan (%)</label>
+                    <input type="number" name="potongan_persen" x-model="activePelanggan.potongan_persen" min="0" max="100" step="0.01"
+                           :required="activePelanggan.status_member === 'Member'" :disabled="activePelanggan.status_member !== 'Member'"
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Outlet / Domisili</label>

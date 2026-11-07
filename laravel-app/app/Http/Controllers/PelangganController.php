@@ -37,16 +37,21 @@ class PelangganController extends Controller
             'kode_pelanggan' => 'required|unique:pelanggan,kode_pelanggan|max:20',
             'nama_pelanggan' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
-            'tanggal_join' => 'nullable|date',
+            'status_member' => 'required|in:Member,Non-member',
+            'tanggal_join' => 'nullable|required_if:status_member,Member|date',
+            'potongan_persen' => 'nullable|required_if:status_member,Member|numeric|min:0|max:100',
             'alamat' => 'nullable|string',
         ]);
 
+        $isMember = $request->status_member === 'Member';
         $pelanggan = Pelanggan::create([
             'kode_pelanggan' => strtoupper(trim($request->kode_pelanggan)),
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
-            'tanggal_join' => $request->tanggal_join ? $request->tanggal_join : now()->toDateString(),
+            'tanggal_join' => $isMember ? $request->tanggal_join : null,
             'alamat' => trim($request->alamat),
+            'status_member' => $request->status_member,
+            'potongan_persen' => $isMember ? $request->potongan_persen : 0,
         ]);
 
         LogAktivitas::catat(
@@ -66,15 +71,20 @@ class PelangganController extends Controller
         $request->validate([
             'nama_pelanggan' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
-            'tanggal_join' => 'nullable|date',
+            'status_member' => 'required|in:Member,Non-member',
+            'tanggal_join' => 'nullable|required_if:status_member,Member|date',
+            'potongan_persen' => 'nullable|required_if:status_member,Member|numeric|min:0|max:100',
             'alamat' => 'nullable|string',
         ]);
 
+        $isMember = $request->status_member === 'Member';
         $pelanggan->update([
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
-            'tanggal_join' => $request->tanggal_join,
+            'tanggal_join' => $isMember ? $request->tanggal_join : null,
             'alamat' => trim($request->alamat),
+            'status_member' => $request->status_member,
+            'potongan_persen' => $isMember ? $request->potongan_persen : 0,
         ]);
 
         LogAktivitas::catat(

@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Persediaan Stok')
-@section('header_title', 'Laporan Persediaan & Valuasi Persediaan')
+@section('title', request('status') === 'Menipis' ? 'Laporan Barang Mendekati Batas Minimum' : 'Laporan Persediaan dan Valuasi Stok')
+@section('header_title', request('status') === 'Menipis' ? 'Laporan Barang Mendekati Batas Minimum' : 'Laporan Persediaan dan Valuasi Stok')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $isOwner ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-red-50 text-[#DC2626] border border-red-200' }}">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         {{ $isOwner ? 'Mode Eksekutif (Hanya Lihat)' : 'Audit Persediaan' }}
     </span>
 @endsection
@@ -18,7 +18,7 @@
             <!-- Tab 1: Ringkasan Stok Terkini -->
             @if(request('status') !== 'Menipis')
                 <a href="{{ route('laporan.persediaan') }}" 
-                   class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
+                   class="bg-slate-800 text-white rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
                     <i data-lucide="layers" class="w-4 h-4"></i>
                     <span>Ringkasan Stok Terkini</span>
                 </a>
@@ -31,7 +31,7 @@
             @endif
 
             <!-- Tab 2: History Pengeluaran per Bulan -->
-            <a href="{{ route('laporan.index') }}" 
+            <a href="{{ route('laporan.pengeluaran') }}"
                class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
                 <i data-lucide="history" class="w-4 h-4"></i>
                 <span>History Pengeluaran per Bulan</span>
@@ -47,7 +47,7 @@
             <!-- Tab 4: Laporan Stok Menipis -->
             @if(request('status') === 'Menipis')
                 <a href="{{ route('laporan.persediaan', ['status' => 'Menipis']) }}" 
-                   class="bg-[#DC2626] text-[#FFFFFF] rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
+                   class="bg-slate-800 text-white rounded-full px-5 py-2 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center space-x-1.5">
                     <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                     <span>Laporan Stok Menipis</span>
                 </a>
@@ -62,10 +62,10 @@
     </div>
 
     @if($isOwner)
-        <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-200 text-purple-900 flex items-start space-x-3 shadow-xs">
-            <i data-lucide="shield-check" class="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5"></i>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 text-slate-700 flex items-start space-x-3 shadow-xs">
+            <i data-lucide="shield-check" class="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5"></i>
             <div class="text-xs">
-                <span class="font-bold text-sm text-purple-800 block">Laporan Eksekutif untuk Pemilik (Bapak Hendra)</span>
+                <span class="font-bold text-sm text-slate-800 block">Laporan Eksekutif untuk Pemilik (Bapak Hendra)</span>
                 Data persediaan stok di bawah ini dihitung otomatis berdasarkan saldo mutasi fisik saat ini. Anda dapat mencetak dokumen PDF bertanda tangan resmi atau mengunduh lembar Excel.
             </div>
         </div>
@@ -74,15 +74,15 @@
     <!-- 4 KPI Valuasi Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <!-- Card 1: Valuasi Persediaan Total -->
-        <div class="bg-gradient-to-br from-[#181a1e] via-[#1f2229] to-[#121317] rounded-2xl p-5 text-white shadow-md border border-[#2d3139]">
+        <div class="bg-white rounded-2xl p-5 text-slate-800 shadow-xs border border-slate-200">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-red-400">Total Valuasi Aset Stok</span>
-                <div class="w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Valuasi Aset Stok</span>
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
                     <i data-lucide="coins" class="w-4 h-4"></i>
                 </div>
             </div>
             <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black text-white tracking-tight font-mono">
+                <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
                     Rp {{ number_format($totalValuasi, 0, ',', '.') }}
                 </span>
             </div>
@@ -93,7 +93,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Unit Fisik</span>
-                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="boxes" class="w-4 h-4"></i>
                 </div>
             </div>
@@ -108,7 +108,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Katalog Barang Aktif</span>
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="layers" class="w-4 h-4"></i>
                 </div>
             </div>
@@ -123,7 +123,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Perhatian Minimum</span>
-                <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold">
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                 </div>
             </div>
@@ -131,8 +131,8 @@
                 <span class="text-3xl font-extrabold text-red-600 tracking-tight">{{ $criticalCount }}</span>
                 <span class="text-xs font-semibold text-red-700">Kritis</span>
                 <span class="text-slate-300">/</span>
-                <span class="text-xl font-bold text-amber-600 tracking-tight">{{ $warningCount }}</span>
-                <span class="text-xs font-semibold text-amber-700">Menipis</span>
+                <span class="text-xl font-bold text-slate-800 tracking-tight">{{ $warningCount }}</span>
+                <span class="text-xs font-semibold text-slate-700">Menipis</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-2">Perlu Pemesanan Ulang Segera</p>
         </div>
@@ -149,12 +149,12 @@
                     </div>
                     <input type="text" name="search" value="{{ $search }}" 
                            placeholder="Cari kode / nama barang..."
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
                 </div>
 
                 <div>
                     <select name="kategori" onchange="this.form.submit()"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
                         <option value="all">Semua Kategori</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat }}" {{ $kategori === $cat ? 'selected' : '' }}>{{ $cat }}</option>
@@ -164,7 +164,7 @@
 
                 <div class="flex space-x-2">
                     <select name="status" onchange="this.form.submit()"
-                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-all">
                         <option value="all">Semua Status Stok</option>
                         <option value="Aman" {{ $status === 'Aman' ? 'selected' : '' }}>Aman</option>
                         <option value="Menipis" {{ $status === 'Menipis' ? 'selected' : '' }}>Menipis</option>
@@ -181,12 +181,12 @@
             <!-- Export Buttons -->
             <div class="flex items-center space-x-2 flex-shrink-0">
                 <a href="{{ route('laporan.persediaan.excel', ['kategori' => $kategori, 'status' => $status]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-xs sm:text-sm transition-all">
+                   class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition-all">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     <span>Ekspor Excel</span>
                 </a>
                 <a href="{{ route('laporan.persediaan.pdf', ['kategori' => $kategori, 'status' => $status]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all">
+                   class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm shadow-xs transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak PDF Resmi</span>
                 </a>
@@ -216,6 +216,12 @@
                     @forelse($allBarang as $idx => $b)
                         @php
                             $badge = $b->status_badge;
+                            $badgeClass = match ($b->status_stok) {
+                                'Kritis' => 'bg-red-100 text-red-700 border-red-200',
+                                'Menipis' => 'bg-slate-100 text-slate-700 border-slate-200',
+                                default => 'bg-white text-slate-700 border-slate-300',
+                            };
+                            $badgeDot = $b->status_stok === 'Kritis' ? 'bg-red-500' : 'bg-slate-500';
                             $estimasi = $b->stok * $b->harga;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
@@ -233,7 +239,7 @@
                                 </span>
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
-                                <span class="font-bold font-mono text-base {{ $b->status_stok === 'Kritis' ? 'text-red-600' : ($b->status_stok === 'Menipis' ? 'text-amber-600' : 'text-slate-800') }}">
+                                <span class="font-bold font-mono text-base text-slate-900">
                                     {{ $b->stok }}
                                 </span>
                             </td>
@@ -241,8 +247,10 @@
                                 {{ $b->batas_minimum }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
-                                <span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badge['class'] }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
+                                <span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
+                                    @if($b->status_stok !== 'Aman')
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $badgeDot }}"></span>
+                                    @endif
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
                             </td>
@@ -270,7 +278,7 @@
                             {{ number_format($totalUnit) }}
                         </td>
                         <td colspan="3" class="border border-gray-300 px-4 py-2"></td>
-                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-base font-extrabold text-red-700">
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-base font-extrabold text-slate-900">
                             Rp {{ number_format($totalValuasi, 0, ',', '.') }}
                         </td>
                     </tr>

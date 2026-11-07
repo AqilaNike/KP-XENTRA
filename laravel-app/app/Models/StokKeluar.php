@@ -18,10 +18,18 @@ class StokKeluar extends Model
         'tanggal_keluar',
         'keterangan',
         'foto_bukti',
+        'subtotal',
+        'potongan_persen',
+        'potongan',
+        'total',
     ];
 
     protected $casts = [
         'tanggal_keluar' => 'date',
+        'subtotal' => 'decimal:2',
+        'potongan_persen' => 'decimal:2',
+        'potongan' => 'decimal:2',
+        'total' => 'decimal:2',
     ];
 
     public function pelanggan()

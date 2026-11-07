@@ -108,7 +108,14 @@ class StokKeluarController extends Controller
             $fotoBuktiPath = 'uploads/transaksi/' . $filename;
         }
 
-        $items = $request->items;
+        $items = collect($request->items)
+            ->groupBy('kode_barang')
+            ->map(fn ($rows, $kodeBarang) => [
+                'kode_barang' => $kodeBarang,
+                'jumlah' => $rows->sum(fn ($row) => (int) $row['jumlah']),
+            ])
+            ->values()
+            ->all();
 
         // 1. Validasi Pra-Cek Kecukupan Stok untuk Seluruh Barang
         foreach ($items as $item) {
@@ -122,6 +129,29 @@ class StokKeluarController extends Controller
 
         // 2. Eksekusi Transaksi Database Atomik
         DB::transaction(function () use ($request, $items, $fotoBuktiPath) {
+            $pelanggan = Pelanggan::where('kode_pelanggan', $request->kode_pelanggan)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $lockedItems = [];
+            $subtotal = 0;
+
+            foreach ($items as $item) {
+                $barang = Barang::where('kode_barang', $item['kode_barang'])->lockForUpdate()->firstOrFail();
+                $jumlah = (int) $item['jumlah'];
+
+                if ($barang->stok < $jumlah) {
+                    throw new \RuntimeException("Stok tidak mencukupi untuk [{$barang->kode_barang}] {$barang->nama_barang}! Stok saat ini: {$barang->stok}, diminta: {$jumlah}.");
+                }
+
+                $subtotal = round($subtotal + ($jumlah * (float) $barang->harga), 2);
+                $lockedItems[] = ['barang' => $barang, 'jumlah' => $jumlah];
+            }
+
+            $discountPercent = $pelanggan->status_member === 'Member'
+                ? (float) $pelanggan->potongan_persen
+                : 0;
+            $discount = round($subtotal * $discountPercent / 100, 2);
+
             $stokKeluar = StokKeluar::create([
                 'kode_keluar' => $request->kode_keluar,
                 'kode_pelanggan' => $request->kode_pelanggan,
@@ -129,17 +159,16 @@ class StokKeluarController extends Controller
                 'tanggal_keluar' => $request->tanggal_keluar,
                 'keterangan' => $request->keterangan ?? 'Pengeluaran stok barang',
                 'foto_bukti' => $fotoBuktiPath,
+                'subtotal' => $subtotal,
+                'potongan_persen' => $discountPercent,
+                'potongan' => $discount,
+                'total' => $subtotal - $discount,
             ]);
 
             $detailIndex = 1;
-            foreach ($items as $item) {
-                $barang = Barang::where('kode_barang', $item['kode_barang'])->lockForUpdate()->first();
-                $jumlah = (int) $item['jumlah'];
-
-                // Validasi ulang dengan lock
-                if ($barang->stok < $jumlah) {
-                    throw new \Exception("Stok tidak mencukupi untuk [{$barang->kode_barang}] {$barang->nama_barang}! Stok saat ini: {$barang->stok}, diminta: {$jumlah}.");
-                }
+            foreach ($lockedItems as $lockedItem) {
+                $barang = $lockedItem['barang'];
+                $jumlah = $lockedItem['jumlah'];
 
                 $oldStok = $barang->stok;
                 $newStok = $oldStok - $jumlah;

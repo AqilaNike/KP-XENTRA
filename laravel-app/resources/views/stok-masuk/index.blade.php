@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Riwayat Stok Masuk')
-@section('header_title', 'Penerimaan Stok Masuk (Inbound)')
+@section('title', 'Laporan Penerimaan Stok Masuk')
+@section('header_title', 'Laporan Penerimaan Stok Masuk')
 
 @section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
         Inbound Logistik
     </span>
 @endsection
@@ -23,7 +23,7 @@
             </a>
 
             <!-- Tab 2: History Pengeluaran per Bulan -->
-            <a href="{{ route('laporan.index') }}" 
+            <a href="{{ route('laporan.pengeluaran') }}"
                class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center space-x-1.5">
                 <i data-lucide="history" class="w-4 h-4"></i>
                 <span>History Pengeluaran per Bulan</span>
@@ -49,7 +49,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Unit Masuk (Bulan Ini)</span>
-            <span class="text-3xl font-extrabold text-emerald-600 mt-1 block">+{{ number_format($totalMasukBulanIni) }} Unit</span>
+            <span class="text-3xl font-extrabold text-slate-900 mt-1 block">+{{ number_format($totalMasukBulanIni) }} Unit</span>
             <span class="text-xs text-slate-400 mt-1 block">Periode {{ date('F Y') }}</span>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
@@ -96,7 +96,7 @@
 
             @if(auth()->user()->role === 'Admin')
                 <a href="{{ route('stok-masuk.create') }}" 
-                   class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition-all flex-shrink-0">
+                   class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-red-600/30 transition-all flex-shrink-0">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>Input Stok Masuk Baru</span>
                 </a>
@@ -122,7 +122,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($transaksi as $item)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-emerald-700">
+                            <td class="border border-gray-300 px-4 py-2 font-mono font-bold text-xs text-slate-800">
                                 {{ $item->kode_masuk }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-xs font-medium text-slate-700">
@@ -137,7 +137,7 @@
                                 <div class="text-xs text-slate-400 font-mono">{{ $item->kode_barang }} &bull; {{ $item->barang->satuan ?? 'Unit' }}</div>
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 font-mono">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 font-mono">
                                     +{{ $item->jumlah }} {{ $item->barang->satuan ?? 'Unit' }}
                                 </span>
                             </td>
@@ -146,7 +146,7 @@
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
                                 <a href="{{ route('stok-masuk.show', $item->kode_masuk) }}" 
-                                   class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-xs font-semibold transition-colors">
+                                   class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                     <span>Bukti</span>
                                 </a>

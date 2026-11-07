@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanPersediaanExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class LaporanController extends Controller
 {
@@ -16,13 +17,14 @@ class LaporanController extends Controller
     {
         $search = $request->input('search');
         $kategori = $request->input('kategori');
-        $bulan = $request->input('bulan', 'Mei 2026');
+        $bulan = $request->input('bulan', 'November 2026');
         $sort = $request->input('sort', 'desc');
 
         $query = RiwayatStok::with(['barang', 'user'])
             ->where('jenis_transaksi', 'Keluar');
 
         $monthMap = [
+            'November 2026' => ['year' => 2026, 'month' => 11],
             'Mei 2026' => ['year' => 2026, 'month' => 5],
             'April 2026' => ['year' => 2026, 'month' => 4],
             'Maret 2026' => ['year' => 2026, 'month' => 3],
@@ -30,6 +32,14 @@ class LaporanController extends Controller
             'Januari 2026' => ['year' => 2026, 'month' => 1],
             'Oktober 2026' => ['year' => 2026, 'month' => 10],
         ];
+
+        $exportStartDate = null;
+        $exportEndDate = null;
+        if (isset($monthMap[$bulan])) {
+            $period = Carbon::createFromDate($monthMap[$bulan]['year'], $monthMap[$bulan]['month'], 1);
+            $exportStartDate = $period->copy()->startOfMonth()->toDateString();
+            $exportEndDate = $period->copy()->endOfMonth()->toDateString();
+        }
 
         if ($bulan && $bulan !== 'all' && isset($monthMap[$bulan])) {
             $query->whereYear('tanggal', $monthMap[$bulan]['year'])
@@ -76,7 +86,9 @@ class LaporanController extends Controller
             'sort',
             'totalKeluar',
             'totalTransaksi',
-            'categories'
+            'categories',
+            'exportStartDate',
+            'exportEndDate'
         ));
     }
 

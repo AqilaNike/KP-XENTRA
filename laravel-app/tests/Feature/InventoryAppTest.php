@@ -76,14 +76,19 @@ class InventoryAppTest extends TestCase
         $response->assertSee('Dashboard');
     }
 
-    public function test_pelanggan_has_tanggal_join_and_crud_works(): void
+    public function test_pelanggan_membership_status_discount_and_join_date_crud_work(): void
     {
         $admin = User::where('role', 'Admin')->first();
 
         // 1. View pelanggan table
         $response = $this->actingAs($admin)->get('/pelanggan');
         $response->assertStatus(200);
+        $response->assertSee('Status');
         $response->assertSee('Tanggal Join');
+        $response->assertSee('Potongan (%)');
+        $response->assertSee('Member');
+        $response->assertSee('15/02/2024');
+        $response->assertSee('Non-member');
         $response->assertDontSee('Riwayat Order');
 
         // 2. Add new pelanggan with tanggal_join
@@ -92,7 +97,9 @@ class InventoryAppTest extends TestCase
             'kode_pelanggan' => $kodePlg,
             'nama_pelanggan' => 'Laundry Tes Otomatis',
             'kontak' => '0812-9988-7766',
+            'status_member' => 'Member',
             'tanggal_join' => '2025-05-10',
+            'potongan_persen' => 10,
             'alamat' => 'Jl. Palembang No. 10',
         ]);
 
@@ -101,6 +108,89 @@ class InventoryAppTest extends TestCase
             'kode_pelanggan' => $kodePlg,
             'nama_pelanggan' => 'Laundry Tes Otomatis',
             'tanggal_join' => '2025-05-10 00:00:00',
+            'status_member' => 'Member',
+            'potongan_persen' => 10,
+        ]);
+    }
+
+    public function test_member_discount_is_shown_on_invoice_without_affecting_stock(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+        $member = Pelanggan::where('kode_pelanggan', 'PLG-001')->firstOrFail();
+        $barang = Barang::where('kode_barang', 'BRG-001')->firstOrFail();
+        $initialStock = $barang->stok;
+        $kodeKeluar = 'KLR-MEMBER-' . uniqid();
+        $subtotal = (float) $barang->harga;
+        $discount = round($subtotal * (float) $member->potongan_persen / 100, 2);
+
+        $formResponse = $this->actingAs($admin)->get('/stok-keluar/create');
+        $formResponse->assertOk();
+        $formResponse->assertSee('Laundry Express Demang Lebar');
+        $formResponse->assertDontSee('Potongan member:');
+        $formResponse->assertDontSee('Potongan 10.00%');
+        $this->assertDatabaseHas('pelanggan', [
+            'kode_pelanggan' => 'PLG-001',
+            'status_member' => 'Member',
+            'tanggal_join' => '2024-02-15 00:00:00',
+            'potongan_persen' => 10,
+        ]);
+        $this->assertDatabaseHas('stok_keluar', [
+            'kode_keluar' => 'KLR-2026-001',
+            'kode_pelanggan' => 'PLG-001',
+            'potongan_persen' => 10,
+        ]);
+
+        $response = $this->actingAs($admin)->post('/stok-keluar', [
+            'kode_keluar' => $kodeKeluar,
+            'kode_pelanggan' => $member->kode_pelanggan,
+            'tanggal_keluar' => now()->toDateString(),
+            'keterangan' => 'Transaksi uji diskon member',
+            'items' => [[
+                'kode_barang' => $barang->kode_barang,
+                'jumlah' => 1,
+            ]],
+        ]);
+
+        $response->assertRedirect(route('stok-keluar.index'));
+        $this->assertDatabaseHas('barang', [
+            'kode_barang' => $barang->kode_barang,
+            'stok' => $initialStock - 1,
+        ]);
+        $this->assertDatabaseHas('stok_keluar', [
+            'kode_keluar' => $kodeKeluar,
+            'subtotal' => $subtotal,
+            'potongan_persen' => 10,
+            'potongan' => $discount,
+            'total' => $subtotal - $discount,
+        ]);
+
+        $invoiceResponse = $this->actingAs($admin)->get('/stok-keluar/' . $kodeKeluar);
+        $invoiceResponse->assertOk();
+        $invoiceResponse->assertSee('Subtotal');
+        $invoiceResponse->assertSee('Potongan (10.00%)');
+        $invoiceResponse->assertSee('Total Tagihan');
+        $invoiceResponse->assertSee(number_format($subtotal - $discount, 0, ',', '.'));
+
+        $nonMemberResponse = $this->actingAs($admin)->post('/stok-keluar', [
+            'kode_keluar' => 'KLR-NONMEMBER-' . uniqid(),
+            'kode_pelanggan' => 'PLG-002',
+            'tanggal_keluar' => now()->toDateString(),
+            'items' => [[
+                'kode_barang' => $barang->kode_barang,
+                'jumlah' => 1,
+            ]],
+        ]);
+        $nonMemberResponse->assertRedirect(route('stok-keluar.index'));
+        $this->assertDatabaseHas('barang', [
+            'kode_barang' => $barang->kode_barang,
+            'stok' => $initialStock - 2,
+        ]);
+        $this->assertDatabaseHas('stok_keluar', [
+            'kode_pelanggan' => 'PLG-002',
+            'subtotal' => $subtotal,
+            'potongan_persen' => 0,
+            'potongan' => 0,
+            'total' => $subtotal,
         ]);
     }
 
@@ -189,17 +279,24 @@ class InventoryAppTest extends TestCase
         $this->assertEquals($initialStock, $barang->stok);
     }
 
-    public function test_laporan_index_has_no_rata_rata_metric(): void
+    public function test_laporan_defaults_to_inventory_summary_and_history_filters_current_month(): void
     {
         $admin = User::where('role', 'Admin')->first();
 
         $response = $this->actingAs($admin)->get('/laporan');
         $response->assertStatus(200);
-        $response->assertSee('Halaman Laporan');
+        $response->assertSee('Laporan Persediaan dan Valuasi Stok');
         $response->assertSee('History Pengeluaran per Bulan');
-        $response->assertSee('TOTAL PENGELUARAN');
         $response->assertDontSee('RATA-RATA');
         $response->assertDontSee('Rata-Rata');
+
+        $historyResponse = $this->actingAs($admin)->get('/laporan/riwayat-pengeluaran');
+        $historyResponse->assertStatus(200);
+        $historyResponse->assertSee('Riwayat Pengeluaran Stok per Bulan');
+        $historyResponse->assertSee('value="November 2026" selected', false);
+        $historyResponse->assertSee('TOTAL PENGELUARAN');
+        $historyResponse->assertDontSee('RATA-RATA');
+        $historyResponse->assertDontSee('Rata-Rata');
     }
 
     public function test_owner_can_access_laporan_stok_masuk_and_persediaan_tabs(): void
@@ -210,6 +307,7 @@ class InventoryAppTest extends TestCase
         $response = $this->actingAs($owner)->get('/stok-masuk');
         $response->assertStatus(200);
         $response->assertSee('Laporan Stok Masuk');
+        $response->assertSee('Laporan Penerimaan Stok Masuk');
 
         // 2. Owner can open persediaan
         $resPersediaan = $this->actingAs($owner)->get('/laporan/persediaan');
@@ -220,6 +318,21 @@ class InventoryAppTest extends TestCase
         $resMenipis = $this->actingAs($owner)->get('/laporan/persediaan?status=Menipis');
         $resMenipis->assertStatus(200);
         $resMenipis->assertSee('Laporan Stok Menipis');
+        $resMenipis->assertSee('Laporan Barang Mendekati Batas Minimum');
+    }
+
+    public function test_inventory_report_excel_and_pdf_actions_download_files(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+
+        $excelResponse = $this->actingAs($admin)->get('/laporan/persediaan/excel');
+        $excelResponse->assertOk();
+        $excelResponse->assertDownload();
+
+        $pdfResponse = $this->actingAs($admin)->get('/laporan/persediaan/pdf');
+        $pdfResponse->assertOk();
+        $pdfResponse->assertDownload();
+        $this->assertSame('application/pdf', $pdfResponse->headers->get('content-type'));
     }
 
     public function test_log_aktivitas_recorded_on_edit_and_viewable_by_admin_and_owner(): void

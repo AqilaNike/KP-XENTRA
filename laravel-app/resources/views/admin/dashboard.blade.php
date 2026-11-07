@@ -36,7 +36,7 @@
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Total Jenis Barang
                 </span>
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                     <i data-lucide="boxes" class="w-5 h-5"></i>
                 </div>
             </div>
@@ -49,7 +49,7 @@
                 <span class="flex items-center">
                     <i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i> Terindeks
                 </span>
-                <a href="{{ route('barang.index') }}" class="text-red-600 hover:underline font-semibold">Katalog &rarr;</a>
+                <a href="{{ route('barang.index') }}" class="text-slate-700 hover:underline font-semibold">Katalog &rarr;</a>
             </div>
         </div>
 
@@ -59,7 +59,7 @@
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Total Stok Barang
                 </span>
-                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                     <i data-lucide="layers" class="w-5 h-5"></i>
                 </div>
             </div>
@@ -72,7 +72,7 @@
                 <span class="flex items-center">
                     <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mr-1"></i> Fisik Terverifikasi
                 </span>
-                <a href="{{ route('laporan.persediaan') }}" class="text-purple-600 hover:underline font-semibold">Laporan &rarr;</a>
+                <a href="{{ route('laporan.persediaan') }}" class="text-slate-700 hover:underline font-semibold">Laporan &rarr;</a>
             </div>
         </div>
 
@@ -82,18 +82,18 @@
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Stok Masuk Bulan Ini
                 </span>
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                     <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
                 </div>
             </div>
             <div class="mt-3 flex items-baseline space-x-2">
-                <span class="text-3xl font-extrabold text-emerald-600 tracking-tight">+{{ number_format($stokMasukBulanIni) }}</span>
+                <span class="text-3xl font-extrabold text-slate-900 tracking-tight">+{{ number_format($stokMasukBulanIni) }}</span>
                 <span class="text-xs font-bold text-slate-500">Unit</span>
             </div>
             <p class="text-xs text-slate-400 mt-1">Penerimaan Pabrik & Pemasok</p>
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <span>{{ date('F Y') }}</span>
-                <a href="{{ route('stok-masuk.index') }}" class="text-emerald-600 hover:underline font-semibold">Lihat Log &rarr;</a>
+                <a href="{{ route('stok-masuk.index') }}" class="text-slate-700 hover:underline font-semibold">Lihat Log &rarr;</a>
             </div>
         </div>
 
@@ -103,18 +103,18 @@
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Stok Keluar Bulan Ini
                 </span>
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                     <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
                 </div>
             </div>
             <div class="mt-3 flex items-baseline space-x-2">
-                <span class="text-3xl font-extrabold text-amber-600 tracking-tight">-{{ number_format($stokKeluarBulanIni) }}</span>
+                <span class="text-3xl font-extrabold text-slate-900 tracking-tight">-{{ number_format($stokKeluarBulanIni) }}</span>
                 <span class="text-xs font-bold text-slate-500">Unit</span>
             </div>
             <p class="text-xs text-slate-400 mt-1">Instalasi & Proyek Mitra</p>
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <span>Distribusi Mitra</span>
-                <a href="{{ route('stok-keluar.index') }}" class="text-amber-600 hover:underline font-semibold">Lihat Log &rarr;</a>
+                <a href="{{ route('stok-keluar.index') }}" class="text-slate-700 hover:underline font-semibold">Lihat Log &rarr;</a>
             </div>
         </div>
     </div>
@@ -153,7 +153,7 @@
                         $percentage = $item->batas_minimum > 0 ? min(100, round(($item->stok / $item->batas_minimum) * 100)) : 100;
                         $isCritical = $item->status_stok === 'Kritis';
                     @endphp
-                    <div class="p-4 rounded-xl border {{ $isCritical ? 'bg-red-50/40 border-red-200' : 'bg-amber-50/40 border-amber-200' }} flex flex-col justify-between">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[11px] font-mono font-bold text-slate-500 uppercase">{{ $item->kode_barang }}</span>
@@ -171,7 +171,7 @@
                                     <span class="text-slate-400">Min: {{ $item->batas_minimum }}</span>
                                 </div>
                                 <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                                    <div class="h-2 rounded-full {{ $isCritical ? 'bg-red-500' : 'bg-amber-500' }}" style="width: {{ $percentage }}%"></div>
+                                    <div class="h-2 rounded-full bg-slate-700" style="width: {{ $percentage }}%"></div>
                                 </div>
                             </div>
                         </div>
@@ -179,7 +179,7 @@
                         <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between">
                             <span class="text-[11px] text-slate-500 font-mono">Rp {{ number_format($item->harga, 0, ',', '.') }}</span>
                             <a href="{{ route('stok-masuk.create', ['kode_barang' => $item->kode_barang]) }}" 
-                               class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg {{ $isCritical ? 'bg-[#dc2626] hover:bg-red-700 text-white shadow-sm shadow-red-600/30' : 'bg-amber-600 hover:bg-amber-700 text-white' }} transition-colors">
+                               class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#dc2626] hover:bg-red-700 text-white shadow-sm shadow-red-600/30 transition-colors">
                                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                                 <span>Restock</span>
                             </a>
@@ -242,7 +242,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-center font-bold font-mono {{ $log->jenis_transaksi === 'Masuk' ? 'text-emerald-600' : ($log->jenis_transaksi === 'Keluar' ? 'text-amber-600' : 'text-blue-600') }}">
+                            <td class="border border-gray-300 px-4 py-2 text-center font-bold font-mono text-slate-800">
                                 {{ $log->jenis_transaksi === 'Keluar' ? '-' : '+' }}{{ $log->jumlah }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono">

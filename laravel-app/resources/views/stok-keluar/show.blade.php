@@ -74,6 +74,26 @@
                             {{ $keluar->details->sum('jumlah') }} Unit
                         </td>
                     </tr>
+                    <tr>
+                        <td colspan="4" class="border border-gray-300 px-4 py-2 text-right text-slate-600">Subtotal:</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-slate-800">
+                            Rp {{ number_format((float) $keluar->subtotal, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="border border-gray-300 px-4 py-2 text-right text-slate-600">
+                            Potongan ({{ number_format((float) $keluar->potongan_persen, 2) }}%):
+                        </td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-slate-800">
+                            - Rp {{ number_format((float) $keluar->potongan, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="border border-gray-300 px-4 py-2 text-right text-slate-900">Total Tagihan:</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-slate-900">
+                            Rp {{ number_format((float) $keluar->total, 0, ',', '.') }}
+                        </td>
+                    </tr>
                 </tfoot>
             </table>
         </div>
