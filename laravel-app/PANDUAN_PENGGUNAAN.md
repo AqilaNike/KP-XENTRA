@@ -26,13 +26,13 @@ Aplikasi memiliki **Role-Based Access Control (RBAC)** ketat yang dikawal oleh `
 | **Login & Pilihan Shift Kerja**                    |               ✅ Ya                |                 ✅ Ya                  |
 | **Dashboard Operasional (Urgent Parts, Restock)**  |           ✅ Akses Penuh           |          ❌ Diblokir Otomatis          |
 | **Master Data (Barang, Pemasok, Pelanggan, User)** |           ✅ CRUD Penuh            |          ❌ Diblokir Otomatis          |
-| **Stok Masuk (Penerimaan dari Supplier)**          |       ✅ Input & Tambah Stok       |          ❌ Diblokir Otomatis          |
+| **Stok Masuk (Penerimaan dari Supplier)**          |       ✅ Input & Tambah Stok       |          ✅ Lihat Laporan (Read-Only)          |
 | **Stok Keluar (Pengeluaran & Validasi Stok)**      |      ✅ Input & Kurangi Stok       |          ❌ Diblokir Otomatis          |
-| **Riwayat Mutasi (Audit Trail Log)**               |    ✅ Lihat, Filter, PDF, Excel    |          ❌ Diblokir Otomatis          |
+| **Riwayat Mutasi (Audit Trail Log)**               |    ✅ Lihat, Filter, PDF, Excel    |          ✅ Lihat, Filter, PDF, Excel          |
 | **Pemantauan Eksekutif & Chart.js**                |        ❌ Diblokir Otomatis        |             ✅ Akses Penuh             |
 | **Laporan Persediaan & Valuasi Persediaan**        |    ✅ Lihat, Cetak PDF & Excel     | ✅ Mode _Read-Only_, Cetak PDF & Excel |
 
-> 🔒 **Keamanan Navigasi**: Jika akun Owner mencoba membuka URL operasional (misal: `/barang` atau `/stok-masuk`), sistem akan langsung memblokir dan mengarahkan kembali ke `/owner/dashboard` dengan notifikasi peringatan. Begitu juga sebaliknya, jika Admin mencoba mengakses `/owner/dashboard`, sistem akan menolaknya.
+> 🔒 **Keamanan Navigasi**: Akun Owner hanya mendapat akses baca pada laporan stok masuk, riwayat mutasi, dan laporan persediaan; akses master data serta input transaksi tetap khusus Admin. Jika Owner membuka URL Admin, sistem mengarahkannya ke `/owner/dashboard`; akses Admin ke `/owner/dashboard` juga ditolak.
 
 ---
 
@@ -53,9 +53,10 @@ Aplikasi memiliki **Role-Based Access Control (RBAC)** ketat yang dikawal oleh `
     cd laravel-app
     ```
 3. Jalankan server Laravel:
-    ```bash
-    C:\xampp\php\php.exe artisan serve --port=8000
+    ```powershell
+    & "C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\php.exe" artisan serve --port=8000
     ```
+   Jika PHP Anda berada di lokasi lain, sesuaikan path ke `php.exe` atau gunakan file batch.
 4. Buka browser: **`http://127.0.0.1:8000`**.
 
 ### Cara 3: Menggunakan File Batch (Klik Ganda)
@@ -65,18 +66,29 @@ Aplikasi memiliki **Role-Based Access Control (RBAC)** ketat yang dikawal oleh `
 
 ---
 
-## 🔑 Kredensial Akun Pengujian (1-Click Demo Login)
+## 🔑 Akun Demo Lokal
 
-Pada halaman login terdapat tombol akses cepat **1-Klik**:
+Halaman login menggunakan username dan kata sandi; tidak ada tombol **1-Klik Demo Login**. Jika akun awal dibuat melalui `DatabaseSeeder`, kredensial demo lokalnya adalah:
 
-1. **Admin Operasional**:
-    - Email: `admin@xentra.com`
-    - Password: `password`
-    - Peran: Input barang, mutasi masuk, mutasi keluar, ekspor/impor.
-2. **Owner / Pemilik**:
-    - Email: `owner@xentra.com`
-    - Password: `password`
-    - Peran: Monitoring eksekutif, grafik bulanan, valuasi aset persediaan (Rp), dan cetak laporan.
+| Peran | Username | Kata sandi awal |
+| :--- | :--- | :--- |
+| Admin Operasional | `123456` | `123456` |
+| Owner / Pemilik | `654321` | `654321` |
+
+Akun tersebut hanya untuk demo lokal. Ganti kata sandi sebelum penggunaan nyata dan jangan gunakan kredensial demo di lingkungan produksi.
+
+## 🔐 Konfigurasi dan Kredensial
+
+- Jangan membagikan atau mengunggah file `.env`, termasuk di dalam arsip ZIP. Jangan menyimpan URL database atau kredensial rahasia di komentar file yang dapat ikut dibagikan.
+- Jika kredensial database pernah terekspos, segera rotasi kata sandinya melalui penyedia database, lalu perbarui konfigurasi aplikasi secara aman.
+- Untuk deployment, atur `APP_ENV=production` dan `APP_DEBUG=false` melalui konfigurasi environment deployment. Pertahankan konfigurasi lokal untuk demo di komputer sendiri.
+- Reset kata sandi melalui username tidak tersedia. Setelah berhasil masuk, ubah kata sandi sendiri melalui menu **Pengaturan Akun**; jika tidak dapat masuk, hubungi pengelola sistem.
+- Waktu aplikasi mengikuti `Asia/Jakarta` (WIB), dan nama bulan menggunakan locale Indonesia.
+- Data barang yang dihapus dari daftar aktif diarsipkan (soft delete). Riwayat transaksi dan mutasi tetap tersimpan.
+
+## 📥 Impor Data Barang
+
+Fitur impor hanya menerima file CSV berukuran maksimal 5 MB dengan header dan urutan kolom `kode_barang, nama_barang, kategori, satuan, harga, stok, batas_minimum`. Seluruh baris divalidasi sebelum perubahan disimpan. Perubahan saldo barang yang diimpor dicatat sebagai saldo awal atau penyesuaian pada riwayat stok.
 
 ---
 

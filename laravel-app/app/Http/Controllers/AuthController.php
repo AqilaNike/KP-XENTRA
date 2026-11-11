@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
+use App\Models\LogAktivitas;
 
 class AuthController extends Controller
 {
@@ -41,6 +40,8 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
 
+            LogAktivitas::catat('Autentikasi', 'Login', 'Pengguna berhasil login.');
+
             $shift = $request->input('shift', 'Shift Pagi (08:00 - 17:00 WIB)');
             $request->session()->put('active_shift', $shift);
 
@@ -59,6 +60,8 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
 
+            LogAktivitas::catat('Autentikasi', 'Login', 'Pengguna berhasil login.');
+
             $shift = $request->input('shift', 'Shift Pagi (08:00 - 17:00 WIB)');
             $request->session()->put('active_shift', $shift);
 
@@ -71,49 +74,10 @@ class AuthController extends Controller
         ])->onlyInput('username');
     }
 
-    public function showResetPassword()
-    {
-        return view('auth.reset-password');
-    }
-
-    public function processResetPassword(Request $request)
-    {
-        $request->validate([
-            'username' => 'required|string',
-            'password' => 'required|string|min:4|confirmed',
-        ], [
-            'username.required' => 'Username / ID Pengguna wajib diisi.',
-            'password.required' => 'Kata sandi baru wajib diisi.',
-            'password.min' => 'Kata sandi baru minimal 4 karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok. Harap periksa kembali.',
-        ]);
-
-        $username = trim($request->input('username'));
-
-        $user = User::where('username', $username)
-            ->orWhere('email', $username)
-            ->first();
-
-        if (!$user) {
-            return back()->withErrors([
-                'username' => 'Pengguna dengan Username / ID [' . $username . '] tidak ditemukan dalam sistem.',
-            ])->withInput();
-        }
-
-        $user->password = Hash::make($request->input('password'));
-        $user->save();
-
-        $successMsg = 'Kata sandi untuk pengguna [' . ($user->username ?? $user->name) . '] berhasil direset! Silakan gunakan kata sandi baru untuk masuk.';
-
-        if (Auth::check()) {
-            return redirect()->route('password.reset')->with('success', $successMsg);
-        }
-
-        return redirect()->route('login')->with('success', $successMsg);
-    }
-
     public function logout(Request $request)
     {
+        LogAktivitas::catat('Autentikasi', 'Logout', 'Pengguna berhasil logout.');
+
         Auth::logout();
 
         $request->session()->invalidate();

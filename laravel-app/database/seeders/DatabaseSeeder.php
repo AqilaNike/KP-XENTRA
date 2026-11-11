@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Seed Single Default User (Admin CV Xentra)
+        // 1. Seed demo accounts for Admin and Owner
         $admin = User::create([
             'username' => '123456',
             'name' => 'Admin CV Xentra',

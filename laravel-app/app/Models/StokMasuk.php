@@ -29,7 +29,7 @@ class StokMasuk extends Model
 
     public function barang()
     {
-        return $this->belongsTo(Barang::class, 'kode_barang', 'kode_barang');
+        return $this->belongsTo(Barang::class, 'kode_barang', 'kode_barang')->withTrashed();
     }
 
     public function pemasok()

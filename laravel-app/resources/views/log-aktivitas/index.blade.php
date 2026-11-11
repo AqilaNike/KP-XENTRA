@@ -161,6 +161,46 @@
                             <!-- Deskripsi Aktivitas -->
                             <td class="border border-gray-300 px-4 py-2 text-xs text-slate-700 leading-relaxed">
                                 {{ $log->deskripsi }}
+                                @if($log->data_lama || $log->data_baru)
+                                    <details class="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
+                                        <summary class="cursor-pointer font-semibold text-slate-600">Lihat data sebelum / sesudah</summary>
+                                        <div class="mt-2 space-y-2">
+                                            @php
+                                                $formatLogValue = static function ($value) {
+                                                    if (is_array($value)) {
+                                                        return json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '-';
+                                                    }
+
+                                                    return $value ?? '-';
+                                                };
+                                            @endphp
+                                            @foreach($log->data_lama ?? [] as $field => $value)
+                                                <div class="rounded-md bg-white p-2">
+                                                    <div class="mb-1 font-bold capitalize text-slate-700">{{ str_replace('_', ' ', $field) }}</div>
+                                                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                        <div>
+                                                            <span class="font-semibold text-slate-500">Sebelum</span>
+                                                            <pre class="mt-0.5 max-h-40 overflow-auto whitespace-pre-wrap break-words font-sans text-slate-600">{{ $formatLogValue($value) }}</pre>
+                                                        </div>
+                                                        @if($log->data_baru && array_key_exists($field, $log->data_baru))
+                                                            <div>
+                                                                <span class="font-semibold text-slate-500">Sesudah</span>
+                                                                <pre class="mt-0.5 max-h-40 overflow-auto whitespace-pre-wrap break-words font-sans text-slate-700">{{ $formatLogValue($log->data_baru[$field]) }}</pre>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                            @foreach(array_diff_key($log->data_baru ?? [], $log->data_lama ?? []) as $field => $value)
+                                                <div class="rounded-md bg-white p-2">
+                                                    <div class="mb-1 font-bold capitalize text-slate-700">{{ str_replace('_', ' ', $field) }}</div>
+                                                    <span class="font-semibold text-slate-500">Sesudah</span>
+                                                    <pre class="mt-0.5 max-h-40 overflow-auto whitespace-pre-wrap break-words font-sans text-slate-700">{{ $formatLogValue($value) }}</pre>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </details>
+                                @endif
                             </td>
                         </tr>
                     @empty

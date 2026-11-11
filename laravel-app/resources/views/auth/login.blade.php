@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full">
+<html lang="id" class="h-full overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -232,7 +232,7 @@
                         </div>
                     </div>
 
-                    <!-- Opsi Tambahan: Ingat Saya & Reset Kata Sandi -->
+                    <!-- Opsi Tambahan: Ingat Saya & Petunjuk Kata Sandi -->
                     <div class="flex items-center justify-between text-xs pt-1">
                         <label class="flex items-center space-x-2 cursor-pointer text-gray-600 hover:text-gray-900 select-none">
                             <input type="checkbox" 
@@ -241,11 +241,10 @@
                             <span>Ingat Saya</span>
                         </label>
 
-                        <a href="{{ route('password.reset') }}" 
-                           class="text-xs font-semibold text-[#DC2626] hover:text-[#D97706] hover:underline transition-colors flex items-center space-x-1">
+                        <span class="text-right text-[11px] text-gray-500">
                             <i data-lucide="key" class="w-3.5 h-3.5"></i>
-                            <span>Reset Kata Sandi?</span>
-                        </a>
+                            Ubah kata sandi melalui Pengaturan Akun setelah masuk.
+                        </span>
                     </div>
 
                     <!-- Tombol Login Kapsul (rounded-full, bg-[#DC2626], hover:bg-[#D97706]) -->

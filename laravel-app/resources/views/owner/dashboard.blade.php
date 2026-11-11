@@ -194,14 +194,14 @@
                         @endif
                     @empty
                         <div class="text-center py-8 text-xs text-slate-400">
-                            Belum ada akumulasi mutasi barang.
+                            Belum ada data mutasi keluar.
                         </div>
                     @endforelse
                 </div>
             </div>
 
             <div class="mt-4 pt-3 border-t border-slate-100 text-center">
-                <span class="text-[11px] text-slate-400">Data proyeksi pengadaan suku cadang CV Xentra</span>
+                <span class="text-[11px] text-slate-400">Berdasarkan riwayat stok keluar</span>
             </div>
         </div>
 
@@ -255,7 +255,7 @@
             <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
                 <div class="flex items-center space-x-2 text-slate-800">
                     <i data-lucide="clock" class="w-4 h-4 text-slate-600"></i>
-                    <h3 class="text-sm font-bold text-slate-900">Log Mutasi Terkini (24 Jam Terakhir)</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Log Mutasi 24 Jam Terakhir</h3>
                 </div>
                 <span class="text-xs text-slate-400">Verifikasi Staff</span>
             </div>

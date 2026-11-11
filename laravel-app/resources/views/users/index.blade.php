@@ -92,9 +92,25 @@
 
             <div class="border-t border-slate-100 pt-6">
                 <h4 class="text-sm font-bold text-gray-900 mb-1">Perbarui Kata Sandi</h4>
-                <p class="text-xs text-slate-500 mb-4">Kosongkan kolom kata sandi di bawah jika Anda tidak ingin mengubah kata sandi.</p>
+                <p class="text-xs text-slate-500 mb-4">Kosongkan kolom kata sandi jika tidak ingin mengubahnya. Untuk mengganti kata sandi, masukkan kata sandi lama dan kata sandi baru.</p>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Input Password Lama -->
+                    <div>
+                        <label for="current_password" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                            Kata Sandi Lama
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="key-round" class="w-4 h-4"></i>
+                            </div>
+                            <input type="password" id="current_password" name="current_password"
+                                   autocomplete="current-password"
+                                   placeholder="Wajib saat mengganti kata sandi"
+                                   class="w-full bg-gray-50 border border-gray-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
+                        </div>
+                    </div>
+
                     <!-- Input Password Baru -->
                     <div>
                         <label for="password" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
@@ -105,6 +121,7 @@
                                 <i data-lucide="lock" class="w-4 h-4"></i>
                             </div>
                             <input type="password" id="password" name="password"
+                                   autocomplete="new-password"
                                    placeholder="Minimal 6 karakter"
                                    class="w-full bg-gray-50 border border-gray-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                         </div>
@@ -120,6 +137,7 @@
                                 <i data-lucide="shield-check" class="w-4 h-4"></i>
                             </div>
                             <input type="password" id="password_confirmation" name="password_confirmation"
+                                   autocomplete="new-password"
                                    placeholder="Ulangi kata sandi baru"
                                    class="w-full bg-gray-50 border border-gray-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all">
                         </div>

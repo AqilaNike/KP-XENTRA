@@ -183,11 +183,11 @@
                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-600 transition-colors">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </a>
-                                    <form action="{{ route('barang.destroy', $b->kode_barang) }}" method="POST" 
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang {{ $b->kode_barang }} - {{ $b->nama_barang }}?')">
+                                    <form action="{{ route('barang.destroy', $b->kode_barang) }}" method="POST"
+                                          onsubmit="return confirm('Arsipkan barang ini? Riwayat transaksi dan mutasinya akan tetap tersimpan.')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Hapus Barang" 
+                                        <button type="submit" title="Arsipkan Barang"
                                                 class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition-colors">
                                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                                         </button>
@@ -225,12 +225,12 @@
             <form action="{{ route('barang.import') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
                 @csrf
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Unggah file CSV dengan urutan kolom: <br>
+                    Unggah file CSV (maks. 5 MB) dengan urutan kolom berikut. Perubahan stok dicatat di riwayat mutasi: <br>
                     <code class="bg-slate-100 text-slate-700 px-1 py-0.5 rounded text-[11px]">kode_barang, nama_barang, kategori, satuan, harga, stok, batas_minimum</code>
                 </p>
 
                 <div class="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:border-blue-500 transition-colors">
-                    <input type="file" name="file_import" accept=".csv, .txt, .xlsx" required
+                    <input type="file" name="file_import" accept=".csv, .txt" required
                            class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                 </div>
 

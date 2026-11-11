@@ -10,6 +10,7 @@ use App\Models\RiwayatStok;
 use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class StokMasukController extends Controller
 {
@@ -98,7 +99,7 @@ class StokMasukController extends Controller
         $buktiInvoicePath = null;
         if ($request->hasFile('bukti_invoice') && $request->file('bukti_invoice')->isValid()) {
             $file = $request->file('bukti_invoice');
-            $filename = 'invoice_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $filename = 'invoice_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->extension();
             $targetDir = public_path('uploads/transaksi');
             if (!file_exists($targetDir)) {
                 mkdir($targetDir, 0755, true);
@@ -107,46 +108,57 @@ class StokMasukController extends Controller
             $buktiInvoicePath = 'uploads/transaksi/' . $filename;
         }
 
-        DB::transaction(function () use ($request, $buktiInvoicePath) {
-            $barang = Barang::where('kode_barang', $request->kode_barang)->lockForUpdate()->firstOrFail();
-            $oldStok = $barang->stok;
-            $jumlah = (int) $request->jumlah;
-            $newStok = $oldStok + $jumlah;
+        try {
+            DB::transaction(function () use ($request, $buktiInvoicePath) {
+                $barang = Barang::where('kode_barang', $request->kode_barang)->lockForUpdate()->firstOrFail();
+                $oldStok = $barang->stok;
+                $jumlah = (int) $request->jumlah;
+                $newStok = $oldStok + $jumlah;
 
-            // 1. Simpan Transaksi Stok Masuk
-            StokMasuk::create([
-                'kode_masuk' => $request->kode_masuk,
-                'kode_barang' => $barang->kode_barang,
-                'kode_pemasok' => $request->kode_pemasok,
-                'kode_user' => Auth::id() ?? 1,
-                'tanggal_masuk' => $request->tanggal_masuk,
-                'jumlah' => $jumlah,
-                'keterangan' => $request->keterangan ?? 'Penerimaan stok dari pemasok',
-                'bukti_invoice' => $buktiInvoicePath,
-            ]);
+                // 1. Simpan Transaksi Stok Masuk
+                StokMasuk::create([
+                    'kode_masuk' => $request->kode_masuk,
+                    'kode_barang' => $barang->kode_barang,
+                    'kode_pemasok' => $request->kode_pemasok,
+                    'kode_user' => Auth::id() ?? 1,
+                    'tanggal_masuk' => $request->tanggal_masuk,
+                    'jumlah' => $jumlah,
+                    'keterangan' => $request->keterangan ?? 'Penerimaan stok dari pemasok',
+                    'bukti_invoice' => $buktiInvoicePath,
+                ]);
 
-            // 2. Perbarui Stok Fisik Barang
-            $barang->update(['stok' => $newStok]);
+                // 2. Perbarui Stok Fisik Barang
+                $barang->update(['stok' => $newStok]);
 
-            // 3. Catat di Riwayat Audit Trail Mutasi
-            RiwayatStok::create([
-                'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4)),
-                'kode_barang' => $barang->kode_barang,
-                'kode_user' => Auth::id() ?? 1,
-                'jenis_transaksi' => 'Masuk',
-                'jumlah' => $jumlah,
-                'stok_sebelum' => $oldStok,
-                'stok_sesudah' => $newStok,
-                'tanggal' => now(),
-                'keterangan' => "Penerimaan [{$request->kode_masuk}] dari {$request->kode_pemasok}: " . ($request->keterangan ?? '-'),
-            ]);
+                // 3. Catat di Riwayat Audit Trail Mutasi
+                RiwayatStok::create([
+                    'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . Str::upper(Str::random(6)),
+                    'kode_barang' => $barang->kode_barang,
+                    'kode_user' => Auth::id() ?? 1,
+                    'jenis_transaksi' => 'Masuk',
+                    'jumlah' => $jumlah,
+                    'stok_sebelum' => $oldStok,
+                    'stok_sesudah' => $newStok,
+                    'tanggal' => now(),
+                    'keterangan' => "Penerimaan [{$request->kode_masuk}] dari {$request->kode_pemasok}: " . ($request->keterangan ?? '-'),
+                ]);
 
-            LogAktivitas::catat(
-                'Stok Masuk',
-                'Tambah',
-                "Mencatat stok masuk [{$request->kode_masuk}] sebanyak {$jumlah} unit untuk barang [{$barang->kode_barang}] {$barang->nama_barang}."
-            );
-        });
+                LogAktivitas::catat(
+                    'Stok Masuk',
+                    'Tambah',
+                    "Mencatat stok masuk [{$request->kode_masuk}] sebanyak {$jumlah} unit untuk barang [{$barang->kode_barang}] {$barang->nama_barang}."
+                );
+            });
+        } catch (\Throwable $exception) {
+            if ($buktiInvoicePath && is_file(public_path($buktiInvoicePath)) && !unlink(public_path($buktiInvoicePath))) {
+                \Log::error('Gagal menghapus file bukti invoice setelah transaksi stok masuk gagal.', [
+                    'path' => $buktiInvoicePath,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('stok-masuk.index')
             ->with('success', 'Stok masuk berhasil dicatat. Stok barang otomatis bertambah.');

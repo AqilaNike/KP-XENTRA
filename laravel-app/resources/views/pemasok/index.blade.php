@@ -10,7 +10,31 @@
 @endsection
 
 @section('content')
-<div class="space-y-6" x-data="{ createModal: false, editModal: false, activePemasok: {} }">
+@php
+    $pemasokEditData = $pemasokList->getCollection()->mapWithKeys(fn ($p) => [
+        $p->id => [
+            'kode' => $p->kode_pemasok,
+            'nama' => $p->nama_pemasok,
+            'kontak' => $p->kontak,
+            'alamat' => $p->alamat,
+            'keterangan' => $p->keterangan ?? '',
+        ],
+    ])->all();
+@endphp
+@push('scripts')
+<script>
+    window.pemasokEditData = @js($pemasokEditData);
+</script>
+@endpush
+<div class="space-y-6" x-data="{
+    createModal: false,
+    editModal: false,
+    activePemasok: {},
+    openPemasok(id) {
+        this.activePemasok = window.pemasokEditData[id];
+        this.editModal = true;
+    }
+}">
 
     <!-- Toolbar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -66,18 +90,12 @@
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
                                 <div class="inline-flex items-center space-x-1.5">
-                                    <button @click="activePemasok = {
-                                        kode: '{{ $p->kode_pemasok }}',
-                                        nama: '{{ addslashes($p->nama_pemasok) }}',
-                                        kontak: '{{ addslashes($p->kontak) }}',
-                                        alamat: '{{ addslashes($p->alamat) }}',
-                                        keterangan: '{{ addslashes($p->keterangan ?? '') }}'
-                                    }; editModal = true" 
+                                    <button @click="openPemasok({{ $p->id }})"
                                             class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </button>
                                     <form action="{{ route('pemasok.destroy', $p->kode_pemasok) }}" method="POST"
-                                          onsubmit="return confirm('Hapus pemasok {{ $p->nama_pemasok }}?')">
+                                          onsubmit="return confirm('Hapus data pemasok ini?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors" title="Hapus">

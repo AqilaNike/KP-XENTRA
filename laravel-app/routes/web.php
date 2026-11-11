@@ -32,16 +32,15 @@ Route::get('/', function () {
 // Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.process');
-    Route::post('/quick-login', [AuthController::class, 'quickLogin'])->name('quick-login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.process');
 });
-
-// Menu & Fitur Reset Kata Sandi (Dapat diakses tamu atau user login)
-Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset');
-Route::post('/reset-password', [AuthController::class, 'processResetPassword'])->name('password.update');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Let the fixed create path take precedence over the shared {id} detail route.
+    Route::middleware('role:Admin')->get('/stok-masuk/create', [StokMasukController::class, 'create'])
+        ->name('stok-masuk.create');
 
     // Fitur Bersama (Dapat diakses Admin & Owner)
     Route::middleware('role:Admin,Owner')->group(function () {
@@ -50,7 +49,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/persediaan', [LaporanController::class, 'persediaan'])->name('laporan.persediaan');
         Route::get('/laporan/persediaan/pdf', [LaporanController::class, 'cetakPdf'])->name('laporan.persediaan.pdf');
         Route::get('/laporan/persediaan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.persediaan.excel');
-        
+
         // Laporan Stok Masuk (Dapat dibuka oleh Owner & Admin)
         Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
         Route::get('/stok-masuk/{id}', [StokMasukController::class, 'show'])->name('stok-masuk.show');
@@ -87,7 +86,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
 
         // Input Transaksi Stok Masuk
-        Route::get('/stok-masuk/create', [StokMasukController::class, 'create'])->name('stok-masuk.create');
         Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
 
         // Transaksi Stok Keluar

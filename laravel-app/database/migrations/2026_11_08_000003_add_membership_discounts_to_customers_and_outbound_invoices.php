@@ -38,17 +38,6 @@ return new class extends Migration
             }
         }
 
-        DB::table('pelanggan')->where('kode_pelanggan', 'PLG-001')->update([
-            'status_member' => 'Member',
-            'potongan_persen' => 10,
-        ]);
-        DB::table('pelanggan')->where('kode_pelanggan', 'PLG-001')->whereNull('tanggal_join')->update([
-            'tanggal_join' => '2024-02-15',
-        ]);
-        DB::table('pelanggan')->where('kode_pelanggan', '!=', 'PLG-001')->update([
-            'tanggal_join' => null,
-        ]);
-
         foreach (DB::table('stok_keluar')->get() as $transaction) {
             $subtotal = (float) DB::table('detail_stok_keluar')
                 ->join('barang', 'detail_stok_keluar.kode_barang', '=', 'barang.kode_barang')

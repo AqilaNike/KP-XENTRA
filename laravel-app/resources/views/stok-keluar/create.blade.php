@@ -4,20 +4,27 @@
 @section('header_title', 'Form Pengeluaran Stok Barang (Outbound)')
 
 @section('content')
+@php
+    $stokKeluarBarangData = $barangList->mapWithKeys(fn ($b) => [
+        $b->kode_barang => [
+            'nama' => $b->nama_barang,
+            'stok' => $b->stok,
+            'satuan' => $b->satuan,
+        ],
+    ])->all();
+@endphp
+@push('scripts')
+<script src="{{ asset('js/proof-camera.js') }}"></script>
+<script>
+    window.stokKeluarBarangData = @js($stokKeluarBarangData);
+</script>
+@endpush
 <div class="max-w-4xl mx-auto space-y-6" x-data="{
     pelanggan: '',
     items: [
         { kode_barang: '', jumlah: 1 }
     ],
-    barangCatalog: {
-        @foreach($barangList as $b)
-            '{{ $b->kode_barang }}': {
-                nama: '{{ addslashes($b->nama_barang) }}',
-                stok: {{ $b->stok }},
-                satuan: '{{ $b->satuan }}'
-            },
-        @endforeach
-    },
+    barangCatalog: window.stokKeluarBarangData,
     addItem() {
         this.items.push({ kode_barang: '', jumlah: 1 });
     },
@@ -118,49 +125,45 @@
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Unggah Bukti Surat Jalan / Tanda Terima (Opsional)
                 </label>
-                <div class="relative border-2 border-dashed border-gray-300 rounded-xl p-5 bg-gray-50 hover:bg-gray-100 transition-all text-center cursor-pointer group"
-                     x-data="{ keluarFile: '', previewUrl: '' }">
-                    <input type="file" 
-                           name="foto_bukti" 
-                           id="foto_bukti"
-                           accept="image/jpeg,image/png,image/jpg,image/webp"
-                           @change="
-                               const f = $event.target.files[0];
-                               if(f) {
-                                   if(f.size > 10 * 1024 * 1024) {
-                                       alert('Ukuran file melebihi 10 MB!');
-                                       $event.target.value = '';
-                                       keluarFile = '';
-                                       previewUrl = '';
-                                       return;
-                                   }
-                                   keluarFile = f.name + ' (' + (f.size / (1024*1024)).toFixed(2) + ' MB)';
-                                   previewUrl = URL.createObjectURL(f);
-                               } else {
-                                   keluarFile = '';
-                                   previewUrl = '';
-                               }
-                           "
-                           class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                    <div class="flex flex-col items-center justify-center space-y-2 py-1">
-                        <template x-if="!previewUrl">
-                            <div class="w-12 h-12 rounded-full bg-slate-200/80 text-slate-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                <i data-lucide="camera" class="w-6 h-6"></i>
-                            </div>
-                        </template>
-                        <template x-if="previewUrl">
-                            <img :src="previewUrl" alt="Preview Bukti" class="h-28 w-auto object-contain rounded-lg border border-slate-300 shadow-xs mb-1">
-                        </template>
-                        <div>
-                            <p class="text-xs font-semibold text-slate-700">
-                                Klik untuk mengunggah foto bukti serah terima / surat jalan (JPG / PNG / WEBP)
-                            </p>
-                            <p class="text-[11px] text-slate-400 mt-0.5" x-show="!keluarFile">
-                                Format: JPG, PNG, WEBP (Kapasitas Maksimal hingga 10 MB)
-                            </p>
-                            <p class="text-xs font-bold text-amber-700 font-mono mt-1" x-show="keluarFile" x-text="'File terpilih: ' + keluarFile"></p>
-                        </div>
+                <div x-data="proofCamera()" class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input type="file" name="foto_bukti" id="foto_bukti" accept="image/jpeg,image/png,image/jpg,image/webp"
+                           x-ref="fileInput" @change="selectFile($event)" class="sr-only">
+                    <video x-ref="cameraPreview" x-show="cameraOpen" autoplay playsinline muted
+                           class="mb-3 max-h-80 w-full rounded-lg bg-black object-contain"></video>
+                    <img x-show="!cameraOpen && previewUrl" :src="previewUrl" alt="Pratinjau bukti surat jalan"
+                         class="mb-3 max-h-80 w-full rounded-lg bg-slate-900 object-contain">
+                    <p x-show="selectedFileName" x-text="'File bukti: ' + selectedFileName"
+                       class="mb-3 break-all text-xs font-semibold text-amber-700"></p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" x-show="!cameraOpen" @click="startCamera($refs.cameraPreview)"
+                                class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+                            <span x-text="previewUrl ? 'Ambil Ulang Foto' : 'Buka Kamera'"></span>
+                        </button>
+                        <button type="button" x-show="cameraOpen" @click="capturePhoto($refs.cameraPreview, $refs.fileInput)"
+                                class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+                            Ambil Foto
+                        </button>
+                        <button type="button" x-show="cameraOpen" @click="switchCamera($refs.cameraPreview)"
+                                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                            Ganti Kamera Depan/Belakang
+                        </button>
+                        <button type="button" x-show="cameraOpen" @click="stopCamera()"
+                                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                            Tutup Kamera
+                        </button>
+                        <button type="button" @click="$refs.fileInput.click()"
+                                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                            Pilih File
+                        </button>
+                        <button type="button" x-show="selectedFileName" @click="clearSelection($refs.fileInput)"
+                                class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+                            Hapus Foto
+                        </button>
                     </div>
+                    <p class="mt-2 text-xs text-slate-500">Arahkan kamera ke bukti, lalu ambil foto. Maksimal 10 MB.</p>
+                    <p x-show="cameraError" x-text="cameraError" role="alert"
+                       class="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-700"></p>
                 </div>
             </div>
 

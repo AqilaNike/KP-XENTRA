@@ -17,17 +17,17 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Catatan Transaksi</span>
             <span class="text-3xl font-extrabold text-slate-800 mt-1 block">{{ $transaksi->total() }}</span>
-            <span class="text-xs text-slate-400 mt-1 block">Seluruh Transaksi Terarsip</span>
+            <span class="text-xs text-slate-400 mt-1 block">Sesuai filter aktif</span>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider block">Total Unit Masuk (Inbound)</span>
             <span class="text-3xl font-extrabold text-emerald-600 mt-1 block">+{{ number_format($totalMasuk) }} Unit</span>
-            <span class="text-xs text-slate-400 mt-1 block">Pasokan Gudang</span>
+            <span class="text-xs text-slate-400 mt-1 block">Sesuai filter aktif</span>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-amber-600 uppercase tracking-wider block">Total Unit Keluar (Outbound)</span>
             <span class="text-3xl font-extrabold text-amber-600 mt-1 block">-{{ number_format($totalKeluar) }} Unit</span>
-            <span class="text-xs text-slate-400 mt-1 block">Pengiriman Pelanggan</span>
+            <span class="text-xs text-slate-400 mt-1 block">Sesuai filter aktif</span>
         </div>
     </div>
 

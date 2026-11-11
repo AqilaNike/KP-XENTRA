@@ -17,33 +17,42 @@ class LaporanController extends Controller
     {
         $search = $request->input('search');
         $kategori = $request->input('kategori');
-        $bulan = $request->input('bulan', 'November 2026');
         $sort = $request->input('sort', 'desc');
 
         $query = RiwayatStok::with(['barang', 'user'])
             ->where('jenis_transaksi', 'Keluar');
 
-        $monthMap = [
-            'November 2026' => ['year' => 2026, 'month' => 11],
-            'Mei 2026' => ['year' => 2026, 'month' => 5],
-            'April 2026' => ['year' => 2026, 'month' => 4],
-            'Maret 2026' => ['year' => 2026, 'month' => 3],
-            'Februari 2026' => ['year' => 2026, 'month' => 2],
-            'Januari 2026' => ['year' => 2026, 'month' => 1],
-            'Oktober 2026' => ['year' => 2026, 'month' => 10],
-        ];
+        $nowMonth = Carbon::now()->startOfMonth();
+        $firstTransaction = RiwayatStok::where('jenis_transaksi', 'Keluar')->min('tanggal');
+        $lastTransaction = RiwayatStok::where('jenis_transaksi', 'Keluar')->max('tanggal');
+        $firstMonth = $firstTransaction
+            ? Carbon::parse($firstTransaction)->startOfMonth()
+            : $nowMonth->copy();
+        $lastMonth = $lastTransaction
+            ? Carbon::parse($lastTransaction)->startOfMonth()->max($nowMonth)
+            : $nowMonth->copy();
+        $monthOptions = [];
+
+        for ($month = $firstMonth->copy(); $month->lte($lastMonth); $month->addMonth()) {
+            $monthOptions[$month->format('Y-m')] = $month->copy()
+                ->locale(app()->getLocale())
+                ->translatedFormat('F Y');
+        }
+
+        $requestedMonth = $request->input('bulan', $nowMonth->format('Y-m'));
+        $bulan = $requestedMonth === 'all' || array_key_exists($requestedMonth, $monthOptions)
+            ? $requestedMonth
+            : $nowMonth->format('Y-m');
 
         $exportStartDate = null;
         $exportEndDate = null;
-        if (isset($monthMap[$bulan])) {
-            $period = Carbon::createFromDate($monthMap[$bulan]['year'], $monthMap[$bulan]['month'], 1);
+        if ($bulan !== 'all') {
+            $period = Carbon::createFromFormat('Y-m', $bulan)->startOfMonth();
             $exportStartDate = $period->copy()->startOfMonth()->toDateString();
             $exportEndDate = $period->copy()->endOfMonth()->toDateString();
-        }
 
-        if ($bulan && $bulan !== 'all' && isset($monthMap[$bulan])) {
-            $query->whereYear('tanggal', $monthMap[$bulan]['year'])
-                  ->whereMonth('tanggal', $monthMap[$bulan]['month']);
+            $query->whereYear('tanggal', $period->year)
+                ->whereMonth('tanggal', $period->month);
         }
 
         if ($search) {
@@ -71,9 +80,8 @@ class LaporanController extends Controller
             $query->orderBy('tanggal', 'desc')->orderBy('created_at', 'desc');
         }
 
+        $totalKeluar = (clone $query)->sum('jumlah');
         $pengeluaranList = $query->paginate(20)->withQueryString();
-
-        $totalKeluar = $query->sum('jumlah');
         $totalTransaksi = $pengeluaranList->total();
 
         $categories = Barang::select('kategori')->distinct()->pluck('kategori');
@@ -83,6 +91,7 @@ class LaporanController extends Controller
             'search',
             'kategori',
             'bulan',
+            'monthOptions',
             'sort',
             'totalKeluar',
             'totalTransaksi',
@@ -206,10 +215,15 @@ class LaporanController extends Controller
             $query->whereDate('tanggal', '<=', $endDate);
         }
 
+        $totals = (clone $query)
+            ->reorder()
+            ->select('jenis_transaksi')
+            ->selectRaw('SUM(jumlah) as total_jumlah')
+            ->groupBy('jenis_transaksi')
+            ->pluck('total_jumlah', 'jenis_transaksi');
+        $totalMasuk = (int) ($totals['Masuk'] ?? 0);
+        $totalKeluar = (int) ($totals['Keluar'] ?? 0);
         $transaksi = $query->paginate(20)->withQueryString();
-
-        $totalMasuk = RiwayatStok::where('jenis_transaksi', 'Masuk')->sum('jumlah');
-        $totalKeluar = RiwayatStok::where('jenis_transaksi', 'Keluar')->sum('jumlah');
 
         return view('owner.laporan', compact(
             'transaksi',

@@ -22,9 +22,8 @@ start http://127.0.0.1:8000/login
 echo.
 echo Server berjalan di: http://127.0.0.1:8000
 echo.
-echo Akun Uji Coba:
-echo  1. Admin Operasional: admin@xentra.com  ^| Password: password
-echo  2. Owner Eksekutif   : owner@xentra.com  ^| Password: password
+echo Gunakan akun yang tersedia di database aplikasi.
+echo Kredensial awal untuk demo lokal tercantum di PANDUAN_PENGGUNAAN.md.
 echo.
 echo Tekan CTRL+C di terminal ini untuk menghentikan server.
 echo =====================================================================

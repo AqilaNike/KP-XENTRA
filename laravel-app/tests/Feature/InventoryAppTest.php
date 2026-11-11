@@ -22,12 +22,13 @@ class InventoryAppTest extends TestCase
         $this->artisan('db:seed');
     }
 
-    public function test_login_page_is_accessible_and_shows_single_default_user(): void
+    public function test_login_page_is_accessible_without_exposing_demo_credentials(): void
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSee('CV XENTRA MESIN LAUNDRY');
-        $response->assertSee('123456');
+        $response->assertSee('Pengaturan Akun');
+        $response->assertDontSee('Reset Kata Sandi?');
     }
 
     public function test_login_with_single_default_user_123456(): void
@@ -41,30 +42,20 @@ class InventoryAppTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_reset_password_by_username(): void
+    public function test_unverified_password_reset_routes_are_disabled(): void
     {
-        // 1. Check reset password page
-        $resPage = $this->get('/reset-password');
-        $resPage->assertStatus(200);
-        $resPage->assertSee('Reset Kata Sandi');
+        $user = User::where('username', '123456')->firstOrFail();
+        $originalPassword = $user->password;
 
-        // 2. Submit reset password
-        $resPost = $this->post('/reset-password', [
+        $this->get('/reset-password')->assertNotFound();
+        $this->post('/reset-password', [
             'username' => '123456',
-            'password' => 'newpassword123',
-            'password_confirmation' => 'newpassword123',
-        ]);
+            'password' => 'attacker-chosen-password',
+            'password_confirmation' => 'attacker-chosen-password',
+        ])->assertNotFound();
 
-        $resPost->assertRedirect(route('login'));
-        $resPost->assertSessionHas('success');
-
-        // 3. Verify user password updated
-        $user = User::where('username', '123456')->first();
-        $this->assertTrue(Hash::check('newpassword123', $user->password));
-
-        // Restore back to 123456
-        $user->password = Hash::make('123456');
-        $user->save();
+        $this->assertSame($originalPassword, $user->fresh()->password);
+        $this->assertTrue(Hash::check('123456', $user->fresh()->password));
     }
 
     public function test_admin_can_access_dashboard(): void
@@ -74,6 +65,25 @@ class InventoryAppTest extends TestCase
         $response = $this->actingAs($admin)->get('/admin/dashboard');
         $response->assertStatus(200);
         $response->assertSee('Dashboard');
+    }
+
+    public function test_stok_masuk_create_route_is_not_captured_as_a_transaction_id(): void
+    {
+        $admin = User::where('role', 'Admin')->first();
+
+        $this->actingAs($admin)
+            ->get(route('stok-masuk.create'))
+            ->assertOk()
+            ->assertSee('Form Penerimaan Stok Masuk')
+            ->assertSee('js/proof-camera.js')
+            ->assertSee('Ganti Kamera Depan/Belakang')
+            ->assertSee('Ambil Foto');
+
+        $this->get(route('stok-keluar.create'))
+            ->assertOk()
+            ->assertSee('js/proof-camera.js')
+            ->assertSee('Ganti Kamera Depan/Belakang')
+            ->assertSee('Ambil Foto');
     }
 
     public function test_pelanggan_membership_status_discount_and_join_date_crud_work(): void
@@ -152,6 +162,8 @@ class InventoryAppTest extends TestCase
         ]);
 
         $response->assertRedirect(route('stok-keluar.index'));
+        $outgoingHistory = \App\Models\RiwayatStok::where('keterangan', 'like', "%[{$kodeKeluar}]%")->firstOrFail();
+        $this->assertMatchesRegularExpression('/^LOG-\d{8}-[A-Z0-9]{6}$/', $outgoingHistory->kode_riwayat);
         $this->assertDatabaseHas('barang', [
             'kode_barang' => $barang->kode_barang,
             'stok' => $initialStock - 1,
@@ -223,6 +235,7 @@ class InventoryAppTest extends TestCase
 
         $kodeMasuk = 'MSK-TEST-' . uniqid();
         $fakeImage = UploadedFile::fake()->image('bukti_invoice_gudang.jpg', 800, 600)->size(5000); // 5MB fake image
+        $serverDetectedExtension = $fakeImage->extension();
 
         $response = $this->actingAs($admin)->post('/stok-masuk', [
             'kode_masuk' => $kodeMasuk,
@@ -243,12 +256,17 @@ class InventoryAppTest extends TestCase
         // Verify stok_masuk record has bukti_invoice
         $masuk = StokMasuk::where('kode_masuk', $kodeMasuk)->first();
         $this->assertNotNull($masuk->bukti_invoice);
+        $this->assertSame($serverDetectedExtension, pathinfo($masuk->bukti_invoice, PATHINFO_EXTENSION));
+        $incomingHistory = \App\Models\RiwayatStok::where('keterangan', 'like', "%[{$kodeMasuk}]%")->firstOrFail();
+        $this->assertMatchesRegularExpression('/^LOG-\d{8}-[A-Z0-9]{6}$/', $incomingHistory->kode_riwayat);
 
         // Verify show page displays image
         $resShow = $this->actingAs($admin)->get('/stok-masuk/' . $kodeMasuk);
         $resShow->assertStatus(200);
         $resShow->assertSee('Lampiran Foto Bukti Invoice Fisik');
         $resShow->assertSee($masuk->bukti_invoice);
+
+        unlink(public_path($masuk->bukti_invoice));
     }
 
     public function test_stok_keluar_rejects_when_quantity_exceeds_stock(): void
@@ -293,7 +311,9 @@ class InventoryAppTest extends TestCase
         $historyResponse = $this->actingAs($admin)->get('/laporan/riwayat-pengeluaran');
         $historyResponse->assertStatus(200);
         $historyResponse->assertSee('Riwayat Pengeluaran Stok per Bulan');
-        $historyResponse->assertSee('value="November 2026" selected', false);
+        $historyResponse->assertSee('value="2026-11" selected', false);
+        $historyResponse->assertSee('value="2026-06"', false);
+        $historyResponse->assertSee('Juni 2026');
         $historyResponse->assertSee('TOTAL PENGELUARAN');
         $historyResponse->assertDontSee('RATA-RATA');
         $historyResponse->assertDontSee('Rata-Rata');
@@ -348,7 +368,7 @@ class InventoryAppTest extends TestCase
             'spesifikasi' => 'Spesifikasi audit mesin laundry',
             'satuan' => $barang->satuan,
             'harga' => $barang->harga,
-            'stok' => $barang->stok,
+            'stok' => $barang->stok + 1,
             'batas_minimum' => $barang->batas_minimum,
         ]);
         $resEdit->assertRedirect(route('barang.index'));
@@ -358,6 +378,31 @@ class InventoryAppTest extends TestCase
             'modul' => 'Data Barang',
             'aksi' => 'Edit',
         ]);
+        $editLog = \App\Models\LogAktivitas::where('modul', 'Data Barang')
+            ->where('aksi', 'Edit')
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertSame($barang->nama_barang, $editLog->data_lama['nama_barang']);
+        $this->assertEquals($barang->harga, $editLog->data_lama['harga']);
+        $this->assertEquals($barang->batas_minimum, $editLog->data_lama['batas_minimum']);
+        $this->assertSame($barang->nama_barang . ' Revisi Audit', $editLog->data_baru['nama_barang']);
+        $adjustment = RiwayatStok::where('kode_barang', $barang->kode_barang)
+            ->where('jenis_transaksi', 'Penyesuaian')
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertMatchesRegularExpression('/^ADJ-\d{8}-[A-Z0-9]{6}$/', $adjustment->kode_riwayat);
+
+        $this->actingAs($admin)->post(route('barang.store'), [
+            'kode_barang' => 'BRG-CODE-TEST',
+            'nama_barang' => 'Barang Uji Kode Riwayat',
+            'kategori' => 'Sparepart',
+            'satuan' => 'Unit',
+            'harga' => 1000,
+            'stok' => 2,
+            'batas_minimum' => 1,
+        ])->assertRedirect(route('barang.index'));
+        $initialHistory = RiwayatStok::where('kode_barang', 'BRG-CODE-TEST')->firstOrFail();
+        $this->assertMatchesRegularExpression('/^LOG-\d{8}-[A-Z0-9]{6}$/', $initialHistory->kode_riwayat);
 
         // Admin can access log aktivitas
         $resAdminLog = $this->actingAs($admin)->get('/log-aktivitas');
@@ -383,6 +428,7 @@ class InventoryAppTest extends TestCase
         $resUpdate = $this->actingAs($admin)->put('/users/' . $admin->id, [
             'username' => 'admin_xentra_rev',
             'name' => 'Admin Operasional Baru',
+            'current_password' => '123456',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
         ]);

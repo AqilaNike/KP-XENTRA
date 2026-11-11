@@ -9,8 +9,10 @@ use App\Models\Barang;
 use App\Models\Pelanggan;
 use App\Models\RiwayatStok;
 use App\Models\LogAktivitas;
+use App\Exceptions\StockChangedException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class StokKeluarController extends Controller
 {
@@ -96,18 +98,6 @@ class StokKeluarController extends Controller
             'foto_bukti.max' => 'Ukuran file foto bukti maksimal 10 MB.',
         ]);
 
-        $fotoBuktiPath = null;
-        if ($request->hasFile('foto_bukti') && $request->file('foto_bukti')->isValid()) {
-            $file = $request->file('foto_bukti');
-            $filename = 'surat_jalan_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $targetDir = public_path('uploads/transaksi');
-            if (!file_exists($targetDir)) {
-                mkdir($targetDir, 0755, true);
-            }
-            $file->move($targetDir, $filename);
-            $fotoBuktiPath = 'uploads/transaksi/' . $filename;
-        }
-
         $items = collect($request->items)
             ->groupBy('kode_barang')
             ->map(fn ($rows, $kodeBarang) => [
@@ -127,8 +117,21 @@ class StokKeluarController extends Controller
             }
         }
 
+        $fotoBuktiPath = null;
+        if ($request->hasFile('foto_bukti') && $request->file('foto_bukti')->isValid()) {
+            $file = $request->file('foto_bukti');
+            $filename = 'surat_jalan_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->extension();
+            $targetDir = public_path('uploads/transaksi');
+            if (!file_exists($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $file->move($targetDir, $filename);
+            $fotoBuktiPath = 'uploads/transaksi/' . $filename;
+        }
+
         // 2. Eksekusi Transaksi Database Atomik
-        DB::transaction(function () use ($request, $items, $fotoBuktiPath) {
+        try {
+            DB::transaction(function () use ($request, $items, $fotoBuktiPath) {
             $pelanggan = Pelanggan::where('kode_pelanggan', $request->kode_pelanggan)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -140,7 +143,7 @@ class StokKeluarController extends Controller
                 $jumlah = (int) $item['jumlah'];
 
                 if ($barang->stok < $jumlah) {
-                    throw new \RuntimeException("Stok tidak mencukupi untuk [{$barang->kode_barang}] {$barang->nama_barang}! Stok saat ini: {$barang->stok}, diminta: {$jumlah}.");
+                    throw new StockChangedException('Stok barang berubah sebelum transaksi selesai.');
                 }
 
                 $subtotal = round($subtotal + ($jumlah * (float) $barang->harga), 2);
@@ -187,7 +190,7 @@ class StokKeluarController extends Controller
 
                 // C. Catat Log Audit Trail Mutasi
                 RiwayatStok::create([
-                    'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4)),
+                    'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . Str::upper(Str::random(6)),
                     'kode_barang' => $barang->kode_barang,
                     'kode_user' => Auth::id() ?? 1,
                     'jenis_transaksi' => 'Keluar',
@@ -201,12 +204,31 @@ class StokKeluarController extends Controller
                 $detailIndex++;
             }
 
-            LogAktivitas::catat(
-                'Stok Keluar',
-                'Tambah',
-                "Mencatat transaksi pengeluaran stok [{$stokKeluar->kode_keluar}] untuk pelanggan [{$stokKeluar->kode_pelanggan}] berisi " . count($items) . " jenis barang."
-            );
-        });
+                LogAktivitas::catat(
+                    'Stok Keluar',
+                    'Tambah',
+                    "Mencatat transaksi pengeluaran stok [{$stokKeluar->kode_keluar}] untuk pelanggan [{$stokKeluar->kode_pelanggan}] berisi " . count($items) . " jenis barang."
+                );
+            });
+        } catch (StockChangedException $exception) {
+            if ($fotoBuktiPath && is_file(public_path($fotoBuktiPath)) && !unlink(public_path($fotoBuktiPath))) {
+                \Log::error('Gagal menghapus file bukti setelah stok berubah saat transaksi stok keluar.', [
+                    'path' => $fotoBuktiPath,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
+
+            return back()->withInput()->with('error', 'Stok barang baru saja berubah. Silakan coba lagi.');
+        } catch (\Throwable $exception) {
+            if ($fotoBuktiPath && is_file(public_path($fotoBuktiPath)) && !unlink(public_path($fotoBuktiPath))) {
+                \Log::error('Gagal menghapus file bukti setelah transaksi stok keluar gagal.', [
+                    'path' => $fotoBuktiPath,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('stok-keluar.index')
             ->with('success', 'Transaksi pengeluaran stok [' . $request->kode_keluar . '] berhasil diproses dan stok telah diperbarui.');

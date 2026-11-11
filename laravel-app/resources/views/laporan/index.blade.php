@@ -35,13 +35,9 @@
                 <div class="relative">
                     <select name="bulan" onchange="document.getElementById('filterForm').submit()"
                             class="bg-slate-50 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:bg-white transition-all cursor-pointer">
-                        <option value="November 2026" {{ $bulan === 'November 2026' ? 'selected' : '' }}>November 2026</option>
-                        <option value="Mei 2026" {{ $bulan === 'Mei 2026' ? 'selected' : '' }}>Mei 2026</option>
-                        <option value="April 2026" {{ $bulan === 'April 2026' ? 'selected' : '' }}>April 2026</option>
-                        <option value="Maret 2026" {{ $bulan === 'Maret 2026' ? 'selected' : '' }}>Maret 2026</option>
-                        <option value="Februari 2026" {{ $bulan === 'Februari 2026' ? 'selected' : '' }}>Februari 2026</option>
-                        <option value="Januari 2026" {{ $bulan === 'Januari 2026' ? 'selected' : '' }}>Januari 2026</option>
-                        <option value="Oktober 2026" {{ $bulan === 'Oktober 2026' ? 'selected' : '' }}>Oktober 2026</option>
+                        @foreach($monthOptions as $value => $label)
+                            <option value="{{ $value }}" {{ $bulan === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
                         <option value="all" {{ $bulan === 'all' ? 'selected' : '' }}>Semua Periode</option>
                     </select>
                 </div>

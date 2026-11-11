@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Pelanggan;
 use App\Models\LogAktivitas;
+use Illuminate\Support\Arr;
 
 class PelangganController extends Controller
 {
@@ -78,6 +79,16 @@ class PelangganController extends Controller
         ]);
 
         $isMember = $request->status_member === 'Member';
+        $fieldsToLog = [
+            'nama_pelanggan',
+            'kontak',
+            'tanggal_join',
+            'alamat',
+            'status_member',
+            'potongan_persen',
+        ];
+        $dataLama = Arr::only($pelanggan->getAttributes(), $fieldsToLog);
+
         $pelanggan->update([
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
@@ -90,7 +101,9 @@ class PelangganController extends Controller
         LogAktivitas::catat(
             'Data Pelanggan',
             'Edit',
-            'Mengubah data pelanggan [' . $pelanggan->kode_pelanggan . '] ' . $pelanggan->nama_pelanggan . '.'
+            'Mengubah data pelanggan [' . $pelanggan->kode_pelanggan . '] ' . $pelanggan->nama_pelanggan . '.',
+            $dataLama,
+            Arr::only($pelanggan->getAttributes(), $fieldsToLog)
         );
 
         return redirect()->route('pelanggan.index')

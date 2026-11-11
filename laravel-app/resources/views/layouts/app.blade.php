@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
+<html lang="id" class="h-full overflow-x-hidden bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,6 +63,16 @@
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
+        }
+        .overflow-x-auto {
+            max-width: 100%;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 640px) {
+            main .overflow-x-auto > table {
+                min-width: 680px;
+            }
         }
     </style>
     @stack('styles')
@@ -308,15 +318,15 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
         
         <!-- Top App Bar -->
-        <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs px-4 sm:px-8 py-3.5 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs px-3 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-y-2">
+            <div class="flex min-w-0 flex-1 items-center space-x-2 sm:space-x-3">
+                <h2 class="min-w-0 text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">
                     @yield('header_title', 'Sistem Informasi Manajemen Stok Barang')
                 </h2>
                 @yield('header_badge')
             </div>
 
-            <div class="flex items-center space-x-3 sm:space-x-4">
+            <div class="ml-auto flex shrink-0 items-center space-x-2 sm:space-x-4">
                 @if(!$isOwner)
                 <!-- Stock Alert Bell Notification -->
                 <div class="relative" x-data="{ open: false }">
@@ -380,7 +390,7 @@
         </header>
 
         <!-- FLASH NOTIFICATION ALERTS -->
-        <div class="px-4 sm:px-8 pt-4">
+        <div class="px-3 sm:px-8 pt-4">
             @if(session('success'))
                 <div class="mb-4 rounded-xl bg-slate-100 border border-slate-200 p-4 flex items-start space-x-3 text-slate-800 shadow-xs" role="alert">
                     <i data-lucide="check-circle-2" class="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5"></i>
@@ -424,12 +434,12 @@
         </div>
 
         <!-- MAIN PAGE CONTENT -->
-        <main class="flex-1 px-4 sm:px-8 py-4 sm:py-6">
+        <main class="flex-1 min-w-0 px-3 sm:px-8 py-4 sm:py-6">
             @yield('content')
         </main>
 
         <!-- FOOTER -->
-        <footer class="bg-white border-t border-slate-200 py-3.5 px-4 sm:px-8 text-center sm:flex sm:justify-between sm:items-center text-xs text-slate-400">
+        <footer class="bg-white border-t border-slate-200 py-3.5 px-3 sm:px-8 text-center sm:flex sm:justify-between sm:items-center text-xs text-slate-400">
             <div>
                 &copy; {{ date('Y') }} <strong>CV Xentra Mesin Laundry Palembang</strong> &bull; Sistem Informasi Stok Barang (Laporan KP)
             </div>

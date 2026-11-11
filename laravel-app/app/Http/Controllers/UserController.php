@@ -25,11 +25,14 @@ class UserController extends Controller
             'username' => 'required|string|max:50|unique:users,username,' . $user->id,
             'name' => 'nullable|string|max:255',
             'password' => 'nullable|min:6|confirmed',
+            'current_password' => 'nullable|required_with:password|current_password',
         ], [
             'username.required' => 'Username wajib diisi.',
             'username.unique' => 'Username sudah digunakan oleh akun lain.',
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',
+            'current_password.required_with' => 'Kata sandi lama wajib diisi untuk mengganti kata sandi.',
+            'current_password.current_password' => 'Kata sandi lama tidak sesuai.',
         ]);
 
         $user->username = trim($request->username);

@@ -8,6 +8,9 @@ use App\Models\RiwayatStok;
 use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\BarangExport;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -112,7 +115,7 @@ class BarangController extends Controller
             // Jika stok awal > 0, catat sebagai mutasi masuk awal
             if ($barang->stok > 0) {
                 RiwayatStok::create([
-                    'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4)),
+                    'kode_riwayat' => 'LOG-' . date('Ymd') . '-' . Str::upper(Str::random(6)),
                     'kode_barang' => $barang->kode_barang,
                     'kode_user' => Auth::id() ?? 1,
                     'jenis_transaksi' => 'Masuk',
@@ -170,6 +173,8 @@ class BarangController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $barang) {
+            $fieldsToLog = ['nama_barang', 'kategori', 'spesifikasi', 'satuan', 'harga', 'stok', 'batas_minimum'];
+            $dataLama = Arr::only($barang->getAttributes(), $fieldsToLog);
             $oldStok = $barang->stok;
             $newStok = (int) $request->stok;
 
@@ -187,7 +192,7 @@ class BarangController extends Controller
             if ($oldStok !== $newStok) {
                 $selisih = abs($newStok - $oldStok);
                 RiwayatStok::create([
-                    'kode_riwayat' => 'ADJ-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4)),
+                    'kode_riwayat' => 'ADJ-' . date('Ymd') . '-' . Str::upper(Str::random(6)),
                     'kode_barang' => $barang->kode_barang,
                     'kode_user' => Auth::id() ?? 1,
                     'jenis_transaksi' => 'Penyesuaian',
@@ -202,7 +207,9 @@ class BarangController extends Controller
             LogAktivitas::catat(
                 'Data Barang',
                 'Edit',
-                'Mengubah master barang [' . $barang->kode_barang . '] ' . $barang->nama_barang . ' (Stok: ' . $oldStok . ' -> ' . $newStok . ').'
+                'Mengubah master barang [' . $barang->kode_barang . '] ' . $barang->nama_barang . ' (Stok: ' . $oldStok . ' -> ' . $newStok . ').',
+                Arr::only($dataLama, $fieldsToLog),
+                Arr::only($barang->getAttributes(), $fieldsToLog)
             );
         });
 
@@ -214,26 +221,34 @@ class BarangController extends Controller
     {
         $barang = Barang::where('kode_barang', $id)->orWhere('id', $id)->firstOrFail();
 
-        // Validasi integritas relasi: periksa apakah ada transaksi
-        if ($barang->stokMasuk()->exists() || $barang->detailStokKeluar()->exists()) {
-            return back()->with('error', 'Gagal menghapus: Barang [' . $barang->kode_barang . '] memiliki riwayat transaksi masuk/keluar aktif.');
-        }
+        DB::transaction(function () use ($barang) {
+            $riwayat = RiwayatStok::where('kode_barang', $barang->kode_barang)
+                ->orderBy('id')
+                ->get()
+                ->map(fn (RiwayatStok $item) => $item->getAttributes())
+                ->all();
+            $namaBarang = $barang->nama_barang;
+            $kodeBarang = $barang->kode_barang;
 
-        $namaBarang = $barang->nama_barang;
-        $kodeBarang = $barang->kode_barang;
+            $log = LogAktivitas::catat(
+                'Data Barang',
+                'Hapus',
+                'Mengarsipkan barang [' . $kodeBarang . '] ' . $namaBarang . '.',
+                [
+                    'barang' => $barang->getAttributes(),
+                    'riwayat_stok' => $riwayat,
+                ]
+            );
 
-        // Hapus log riwayat terkait jika ada
-        RiwayatStok::where('kode_barang', $barang->kode_barang)->delete();
-        $barang->delete();
+            if (!$log) {
+                throw new \RuntimeException('Pengarsipan barang dibatalkan karena snapshot audit gagal disimpan.');
+            }
 
-        LogAktivitas::catat(
-            'Data Barang',
-            'Hapus',
-            'Menghapus master barang [' . $kodeBarang . '] ' . $namaBarang . '.'
-        );
+            $barang->delete();
+        });
 
         return redirect()->route('barang.index')
-            ->with('success', 'Barang berhasil dihapus dari basis data.');
+            ->with('success', 'Barang berhasil diarsipkan. Riwayat transaksi dan mutasinya tetap tersimpan.');
     }
 
     public function exportExcel(Request $request)
@@ -273,50 +288,152 @@ class BarangController extends Controller
     public function importExcel(Request $request)
     {
         $request->validate([
-            'file_import' => 'required|file|mimes:csv,txt,xlsx,xls',
+            'file_import' => 'required|file|mimes:csv,txt|max:5120',
         ]);
 
         $file = $request->file('file_import');
-        $path = $file->getRealPath();
+        $handle = fopen($file->getRealPath(), 'rb');
 
-        // Sederhana dan reliabel: membaca baris CSV
-        $imported = 0;
-        if (($handle = fopen($path, 'r')) !== false) {
-            $header = fgetcsv($handle, 1000, ',');
-            while (($data = fgetcsv($handle, 1000, ',')) !== false) {
-                if (count($data) >= 7) {
-                    $kode = trim($data[0]);
-                    $nama = trim($data[1]);
-                    $kat = trim($data[2]);
-                    $satuan = trim($data[3]);
-                    $harga = (float) trim($data[4]);
-                    $stok = (int) trim($data[5]);
-                    $min = (int) trim($data[6]);
+        if ($handle === false) {
+            throw ValidationException::withMessages([
+                'file_import' => 'File CSV tidak dapat dibaca.',
+            ]);
+        }
 
-                    Barang::updateOrCreate(
-                        ['kode_barang' => $kode],
-                        [
-                            'nama_barang' => $nama,
-                            'kategori' => $kat,
-                            'satuan' => $satuan,
-                            'harga' => $harga,
-                            'stok' => $stok,
-                            'batas_minimum' => $min,
-                        ]
-                    );
-                    $imported++;
-                }
+        $expectedHeader = [
+            'kode_barang',
+            'nama_barang',
+            'kategori',
+            'satuan',
+            'harga',
+            'stok',
+            'batas_minimum',
+        ];
+        $rows = [];
+        $seenCodes = [];
+
+        try {
+            $header = fgetcsv($handle, 0, ',', '"', '\\');
+            if ($header === false) {
+                throw ValidationException::withMessages([
+                    'file_import' => 'File CSV kosong atau tidak memiliki header.',
+                ]);
             }
+
+            $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
+            if (array_map('trim', $header) !== $expectedHeader) {
+                throw ValidationException::withMessages([
+                    'file_import' => 'Header CSV harus berurutan: ' . implode(', ', $expectedHeader) . '.',
+                ]);
+            }
+
+            $line = 1;
+            while (($data = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
+                $line++;
+                if ($data === [null] || (count($data) === 1 && trim((string) $data[0]) === '')) {
+                    continue;
+                }
+
+                if (count($data) !== count($expectedHeader)) {
+                    throw ValidationException::withMessages([
+                        'file_import' => "Baris {$line} harus memiliki tepat 7 kolom.",
+                    ]);
+                }
+
+                $row = array_combine($expectedHeader, array_map(
+                    static fn ($value) => trim((string) $value),
+                    $data
+                ));
+                $row['kode_barang'] = Str::upper($row['kode_barang']);
+
+                $validator = \Illuminate\Support\Facades\Validator::make($row, [
+                    'kode_barang' => 'required|string|max:20',
+                    'nama_barang' => 'required|string|max:255',
+                    'kategori' => 'required|string|max:100',
+                    'satuan' => 'required|string|max:50',
+                    'harga' => 'required|numeric|min:0',
+                    'stok' => 'required|integer|min:0',
+                    'batas_minimum' => 'required|integer|min:0',
+                ]);
+
+                if ($validator->fails()) {
+                    throw ValidationException::withMessages([
+                        'file_import' => "Data pada baris {$line} tidak valid: " . $validator->errors()->first(),
+                    ]);
+                }
+
+                if (isset($seenCodes[$row['kode_barang']])) {
+                    throw ValidationException::withMessages([
+                        'file_import' => "Kode barang pada baris {$line} duplikat.",
+                    ]);
+                }
+
+                $seenCodes[$row['kode_barang']] = true;
+                $rows[] = $row;
+            }
+        } finally {
             fclose($handle);
         }
 
+        if ($rows === []) {
+            throw ValidationException::withMessages([
+                'file_import' => 'File CSV tidak berisi data barang.',
+            ]);
+        }
+
+        DB::transaction(function () use ($rows) {
+            foreach ($rows as $row) {
+                $barang = Barang::where('kode_barang', $row['kode_barang'])
+                    ->lockForUpdate()
+                    ->first();
+                $isNew = $barang === null;
+                $stokSebelum = $isNew ? 0 : $barang->stok;
+                $stokSesudah = (int) $row['stok'];
+
+                $values = [
+                    'nama_barang' => $row['nama_barang'],
+                    'kategori' => $row['kategori'],
+                    'satuan' => $row['satuan'],
+                    'harga' => $row['harga'],
+                    'stok' => $stokSesudah,
+                    'batas_minimum' => (int) $row['batas_minimum'],
+                ];
+
+                if ($isNew) {
+                    $barang = Barang::create(array_merge(
+                        ['kode_barang' => $row['kode_barang']],
+                        $values
+                    ));
+                } else {
+                    $barang->update($values);
+                }
+
+                if ($stokSebelum !== $stokSesudah) {
+                    RiwayatStok::create([
+                        'kode_riwayat' => 'IMP-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(8)),
+                        'kode_barang' => $barang->kode_barang,
+                        'kode_user' => Auth::id(),
+                        'jenis_transaksi' => $isNew ? 'Masuk' : 'Penyesuaian',
+                        'jumlah' => $isNew ? $stokSesudah : abs($stokSesudah - $stokSebelum),
+                        'stok_sebelum' => $stokSebelum,
+                        'stok_sesudah' => $stokSesudah,
+                        'tanggal' => now(),
+                        'keterangan' => $isNew
+                            ? 'Pencatatan saldo awal melalui impor CSV'
+                            : 'Penyesuaian stok melalui impor CSV',
+                    ]);
+                }
+            }
+        });
+
+        $imported = count($rows);
         LogAktivitas::catat(
             'Data Barang',
             'Import',
-            "Mengimpor/memperbarui {$imported} data barang melalui file Excel/CSV."
+            "Mengimpor atau memperbarui {$imported} data barang melalui file CSV."
         );
 
         return redirect()->route('barang.index')
-            ->with('success', "Berhasil mengimpor/memperbarui {$imported} data barang.");
+            ->with('success', "Berhasil mengimpor atau memperbarui {$imported} data barang.");
     }
 }

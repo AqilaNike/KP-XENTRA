@@ -104,16 +104,6 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Fallback jika mutasi keluar sedikit
-        if ($topMutasi->isEmpty()) {
-            $topMutasi = Barang::take(5)->get()->map(function ($b, $idx) {
-                return (object)[
-                    'barang' => $b,
-                    'total_keluar' => 15 - ($idx * 2),
-                ];
-            });
-        }
-
         // 6. Batas Minimum Stok
         $minStockAlerts = $allBarang->filter(function ($b) {
             return $b->status_stok === 'Kritis' || $b->status_stok === 'Menipis';
@@ -121,6 +111,7 @@ class DashboardController extends Controller
 
         // 7. Log Mutasi 24 Jam Terakhir
         $audit24Jam = RiwayatStok::with(['barang', 'user'])
+            ->where('tanggal', '>=', now()->subHours(24))
             ->orderBy('tanggal', 'desc')
             ->take(4)
             ->get();

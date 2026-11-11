@@ -44,7 +44,7 @@ class LogAktivitasController extends Controller
         $logs = $query->paginate(15)->withQueryString();
 
         $modulList = LogAktivitas::select('modul')->distinct()->pluck('modul');
-        $aksiList = ['Tambah', 'Edit', 'Hapus', 'Import', 'Update Profil'];
+        $aksiList = ['Tambah', 'Edit', 'Hapus', 'Import', 'Update Profil', 'Login', 'Logout'];
 
         $totalLogs = LogAktivitas::count();
         $totalEdits = LogAktivitas::where('aksi', 'Edit')->count();

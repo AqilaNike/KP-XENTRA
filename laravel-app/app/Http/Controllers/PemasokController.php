@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Pemasok;
 use App\Models\LogAktivitas;
+use Illuminate\Support\Arr;
 
 class PemasokController extends Controller
 {
@@ -72,6 +73,9 @@ class PemasokController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
+        $fieldsToLog = ['nama_pemasok', 'kontak', 'alamat', 'keterangan'];
+        $dataLama = Arr::only($pemasok->getAttributes(), $fieldsToLog);
+
         $pemasok->update([
             'nama_pemasok' => trim($request->nama_pemasok),
             'kontak' => trim($request->kontak),
@@ -82,7 +86,9 @@ class PemasokController extends Controller
         LogAktivitas::catat(
             'Data Pemasok',
             'Edit',
-            'Mengubah informasi data pemasok [' . $pemasok->kode_pemasok . '] ' . $pemasok->nama_pemasok . '.'
+            'Mengubah informasi data pemasok [' . $pemasok->kode_pemasok . '] ' . $pemasok->nama_pemasok . '.',
+            $dataLama,
+            Arr::only($pemasok->getAttributes(), $fieldsToLog)
         );
 
         return redirect()->route('pemasok.index')
