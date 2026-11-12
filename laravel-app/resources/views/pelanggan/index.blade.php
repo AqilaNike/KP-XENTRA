@@ -19,7 +19,6 @@
             'tanggal_join' => $p->tanggal_join ? $p->tanggal_join->format('Y-m-d') : '',
             'alamat' => $p->alamat,
             'status_member' => $p->status_member,
-            'potongan_persen' => (float) $p->potongan_persen,
         ],
     ])->all();
 @endphp
@@ -68,7 +67,6 @@
                         <th class="border border-gray-300 px-4 py-2">Kontak / HP</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Tanggal Join</th>
-                        <th class="border border-gray-300 px-4 py-2 text-center">Potongan (%)</th>
                         <th class="border border-gray-300 px-4 py-2">Alamat Outlet / Workshop</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Aksi</th>
                     </tr>
@@ -90,9 +88,6 @@
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono text-slate-700 whitespace-nowrap">
                                 {{ $p->tanggal_join ? $p->tanggal_join->format('d/m/Y') : '-' }}
-                            </td>
-                            <td class="border border-gray-300 px-4 py-2 text-center text-xs font-mono text-slate-700">
-                                {{ number_format((float) $p->potongan_persen, 2) }}%
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-xs text-slate-600 max-w-xs truncate">
                                 {{ $p->alamat ?? '-' }}
@@ -116,7 +111,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
+                            <td colspan="7" class="border border-gray-300 px-4 py-12 text-center text-slate-400">
                                 Tidak ada data pelanggan yang sesuai dengan pencarian.
                             </td>
                         </tr>
@@ -175,10 +170,7 @@
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-400">
                 </div>
                 <div x-show="newStatusMember === 'Member'">
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Potongan (%)</label>
-                    <input type="number" name="potongan_persen" value="10" min="0" max="100" step="0.01"
-                           :required="newStatusMember === 'Member'" :disabled="newStatusMember !== 'Member'"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
+                    <p class="text-xs text-slate-500">Diskon member Rp 5.000 per Jerigen.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Outlet / Domisili</label>
@@ -238,10 +230,7 @@
                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
                 </div>
                 <div x-show="activePelanggan.status_member === 'Member'">
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Potongan (%)</label>
-                    <input type="number" name="potongan_persen" x-model="activePelanggan.potongan_persen" min="0" max="100" step="0.01"
-                           :required="activePelanggan.status_member === 'Member'" :disabled="activePelanggan.status_member !== 'Member'"
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800">
+                    <p class="text-xs text-slate-500">Diskon member Rp 5.000 per Jerigen.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Outlet / Domisili</label>

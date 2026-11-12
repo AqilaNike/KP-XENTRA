@@ -137,6 +137,7 @@ class StokKeluarController extends Controller
                 ->firstOrFail();
             $lockedItems = [];
             $subtotal = 0;
+            $jerigenQuantity = 0;
 
             foreach ($items as $item) {
                 $barang = Barang::where('kode_barang', $item['kode_barang'])->lockForUpdate()->firstOrFail();
@@ -146,14 +147,17 @@ class StokKeluarController extends Controller
                     throw new StockChangedException('Stok barang berubah sebelum transaksi selesai.');
                 }
 
-                $subtotal = round($subtotal + ($jumlah * (float) $barang->harga), 2);
+                $lineSubtotal = $jumlah * (float) $barang->harga;
+                $subtotal = round($subtotal + $lineSubtotal, 2);
+                if (strcasecmp(trim($barang->satuan), 'Jerigen') === 0) {
+                    $jerigenQuantity += $jumlah;
+                }
                 $lockedItems[] = ['barang' => $barang, 'jumlah' => $jumlah];
             }
 
-            $discountPercent = $pelanggan->status_member === 'Member'
-                ? (float) $pelanggan->potongan_persen
+            $discount = $pelanggan->status_member === 'Member'
+                ? $jerigenQuantity * Pelanggan::MEMBER_DISCOUNT_PER_JERIGEN
                 : 0;
-            $discount = round($subtotal * $discountPercent / 100, 2);
 
             $stokKeluar = StokKeluar::create([
                 'kode_keluar' => $request->kode_keluar,
@@ -163,7 +167,7 @@ class StokKeluarController extends Controller
                 'keterangan' => $request->keterangan ?? 'Pengeluaran stok barang',
                 'foto_bukti' => $fotoBuktiPath,
                 'subtotal' => $subtotal,
-                'potongan_persen' => $discountPercent,
+                'potongan_persen' => 0,
                 'potongan' => $discount,
                 'total' => $subtotal - $discount,
             ]);

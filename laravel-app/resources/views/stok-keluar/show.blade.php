@@ -82,7 +82,7 @@
                     </tr>
                     <tr>
                         <td colspan="4" class="border border-gray-300 px-4 py-2 text-right text-slate-600">
-                            Potongan ({{ number_format((float) $keluar->potongan_persen, 2) }}%):
+                            Potongan Member:
                         </td>
                         <td class="border border-gray-300 px-4 py-2 text-right font-mono text-slate-800">
                             - Rp {{ number_format((float) $keluar->potongan, 0, ',', '.') }}

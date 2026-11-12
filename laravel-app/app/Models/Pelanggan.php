@@ -9,6 +9,8 @@ class Pelanggan extends Model
 {
     use HasFactory;
 
+    public const MEMBER_DISCOUNT_PER_JERIGEN = 5000;
+
     protected $table = 'pelanggan';
 
     protected $fillable = [

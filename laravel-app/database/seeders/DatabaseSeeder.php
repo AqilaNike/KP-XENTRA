@@ -91,7 +91,7 @@ class DatabaseSeeder extends Seeder
                 'tanggal_join' => '2024-02-15',
                 'alamat' => 'Jl. Demang Lebar Daun No. 12, Palembang',
                 'status_member' => 'Member',
-                'potongan_persen' => 10,
+                'potongan_persen' => 0,
             ],
             [
                 'kode_pelanggan' => 'PLG-002',
@@ -145,7 +145,7 @@ class DatabaseSeeder extends Seeder
                 'spesifikasi' => '10.5 Kg • Gas LPG • Motor 450W • Waktu Kering 35 Menit',
                 'satuan' => 'Unit',
                 'harga' => 34000000,
-                'stok' => 18,
+                'stok' => 17,
                 'batas_minimum' => 4,
             ],
             [
@@ -323,7 +323,7 @@ class DatabaseSeeder extends Seeder
                 'keterangan' => 'Instalasi Baru Mitra Demang Lebar (SJ-2026-091)',
                 'barang' => [
                     ['kode_barang' => 'BRG-001', 'jumlah' => 1, 'stok_awal' => 13],
-                    ['kode_barang' => 'BRG-002', 'jumlah' => 1, 'stok_awal' => 19],
+                    ['kode_barang' => 'BRG-002', 'jumlah' => 1, 'stok_awal' => 18],
                 ],
             ],
             [
@@ -344,11 +344,16 @@ class DatabaseSeeder extends Seeder
                 $barang = Barang::where('kode_barang', $item['kode_barang'])->firstOrFail();
                 return $item['jumlah'] * (float) $barang->harga;
             });
+            $jerigenQuantity = collect($sk['barang'])->sum(function ($item) {
+                $barang = Barang::where('kode_barang', $item['kode_barang'])->firstOrFail();
+                return strcasecmp(trim((string) $barang->satuan), 'Jerigen') === 0
+                    ? $item['jumlah']
+                    : 0;
+            });
             $pelanggan = Pelanggan::where('kode_pelanggan', $sk['kode_pelanggan'])->firstOrFail();
-            $discountPercent = $pelanggan->status_member === 'Member'
-                ? (float) $pelanggan->potongan_persen
+            $discount = $pelanggan->status_member === 'Member'
+                ? $jerigenQuantity * Pelanggan::MEMBER_DISCOUNT_PER_JERIGEN
                 : 0;
-            $discount = round($subtotal * $discountPercent / 100, 2);
 
             $keluar = StokKeluar::create([
                 'kode_keluar' => $sk['kode_keluar'],
@@ -357,7 +362,7 @@ class DatabaseSeeder extends Seeder
                 'tanggal_keluar' => $sk['tanggal_keluar'],
                 'keterangan' => $sk['keterangan'],
                 'subtotal' => $subtotal,
-                'potongan_persen' => $discountPercent,
+                'potongan_persen' => 0,
                 'potongan' => $discount,
                 'total' => $subtotal - $discount,
             ]);

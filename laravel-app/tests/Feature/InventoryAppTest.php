@@ -95,7 +95,8 @@ class InventoryAppTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Status');
         $response->assertSee('Tanggal Join');
-        $response->assertSee('Potongan (%)');
+        $response->assertSee('Diskon member Rp 5.000 per Jerigen.');
+        $response->assertDontSee('Potongan (%)');
         $response->assertSee('Member');
         $response->assertSee('15/02/2024');
         $response->assertSee('Non-member');
@@ -109,7 +110,6 @@ class InventoryAppTest extends TestCase
             'kontak' => '0812-9988-7766',
             'status_member' => 'Member',
             'tanggal_join' => '2025-05-10',
-            'potongan_persen' => 10,
             'alamat' => 'Jl. Palembang No. 10',
         ]);
 
@@ -119,45 +119,72 @@ class InventoryAppTest extends TestCase
             'nama_pelanggan' => 'Laundry Tes Otomatis',
             'tanggal_join' => '2025-05-10 00:00:00',
             'status_member' => 'Member',
-            'potongan_persen' => 10,
+            'potongan_persen' => 0,
         ]);
     }
 
-    public function test_member_discount_is_shown_on_invoice_without_affecting_stock(): void
+    public function test_member_discount_only_applies_to_jerigen_products(): void
     {
         $admin = User::where('role', 'Admin')->first();
         $member = Pelanggan::where('kode_pelanggan', 'PLG-001')->firstOrFail();
-        $barang = Barang::where('kode_barang', 'BRG-001')->firstOrFail();
-        $initialStock = $barang->stok;
-        $kodeKeluar = 'KLR-MEMBER-' . uniqid();
-        $subtotal = (float) $barang->harga;
-        $discount = round($subtotal * (float) $member->potongan_persen / 100, 2);
+        $washer = Barang::where('kode_barang', 'BRG-001')->firstOrFail();
+        $detergent = Barang::where('satuan', 'Jerigen')->firstOrFail();
+        $initialWasherStock = $washer->stok;
+        $initialDetergentStock = $detergent->stok;
 
         $formResponse = $this->actingAs($admin)->get('/stok-keluar/create');
         $formResponse->assertOk();
         $formResponse->assertSee('Laundry Express Demang Lebar');
+        $formResponse->assertSee('Potongan member hanya berlaku untuk barang dengan satuan Jerigen.');
         $formResponse->assertDontSee('Potongan member:');
         $formResponse->assertDontSee('Potongan 10.00%');
         $this->assertDatabaseHas('pelanggan', [
             'kode_pelanggan' => 'PLG-001',
             'status_member' => 'Member',
             'tanggal_join' => '2024-02-15 00:00:00',
-            'potongan_persen' => 10,
+            'potongan_persen' => 0,
         ]);
         $this->assertDatabaseHas('stok_keluar', [
             'kode_keluar' => 'KLR-2026-001',
             'kode_pelanggan' => 'PLG-001',
-            'potongan_persen' => 10,
+            'potongan_persen' => 0,
+            'potongan' => 0,
+            'total' => 102500000,
         ]);
 
+        $washerOnlyCode = 'KLR-MEMBER-NO-JERIGEN-' . uniqid();
+        $washerOnlyResponse = $this->actingAs($admin)->post('/stok-keluar', [
+            'kode_keluar' => $washerOnlyCode,
+            'kode_pelanggan' => $member->kode_pelanggan,
+            'tanggal_keluar' => now()->toDateString(),
+            'items' => [[
+                'kode_barang' => $washer->kode_barang,
+                'jumlah' => 1,
+            ]],
+        ]);
+        $washerOnlyResponse->assertRedirect(route('stok-keluar.index'));
+        $this->assertDatabaseHas('stok_keluar', [
+            'kode_keluar' => $washerOnlyCode,
+            'subtotal' => $washer->harga,
+            'potongan_persen' => 0,
+            'potongan' => 0,
+            'total' => $washer->harga,
+        ]);
+
+        $kodeKeluar = 'KLR-MEMBER-MIXED-' . uniqid();
+        $mixedSubtotal = (float) $washer->harga + (2 * (float) $detergent->harga);
+        $discount = 2 * Pelanggan::MEMBER_DISCOUNT_PER_JERIGEN;
         $response = $this->actingAs($admin)->post('/stok-keluar', [
             'kode_keluar' => $kodeKeluar,
             'kode_pelanggan' => $member->kode_pelanggan,
             'tanggal_keluar' => now()->toDateString(),
-            'keterangan' => 'Transaksi uji diskon member',
+            'keterangan' => 'Transaksi uji diskon Jerigen',
             'items' => [[
-                'kode_barang' => $barang->kode_barang,
+                'kode_barang' => $washer->kode_barang,
                 'jumlah' => 1,
+            ], [
+                'kode_barang' => $detergent->kode_barang,
+                'jumlah' => 2,
             ]],
         ]);
 
@@ -165,44 +192,72 @@ class InventoryAppTest extends TestCase
         $outgoingHistory = \App\Models\RiwayatStok::where('keterangan', 'like', "%[{$kodeKeluar}]%")->firstOrFail();
         $this->assertMatchesRegularExpression('/^LOG-\d{8}-[A-Z0-9]{6}$/', $outgoingHistory->kode_riwayat);
         $this->assertDatabaseHas('barang', [
-            'kode_barang' => $barang->kode_barang,
-            'stok' => $initialStock - 1,
+            'kode_barang' => $washer->kode_barang,
+            'stok' => $initialWasherStock - 2,
+        ]);
+        $this->assertDatabaseHas('barang', [
+            'kode_barang' => $detergent->kode_barang,
+            'stok' => $initialDetergentStock - 2,
         ]);
         $this->assertDatabaseHas('stok_keluar', [
             'kode_keluar' => $kodeKeluar,
-            'subtotal' => $subtotal,
-            'potongan_persen' => 10,
+            'subtotal' => $mixedSubtotal,
+            'potongan_persen' => 0,
             'potongan' => $discount,
-            'total' => $subtotal - $discount,
+            'total' => $mixedSubtotal - $discount,
         ]);
 
         $invoiceResponse = $this->actingAs($admin)->get('/stok-keluar/' . $kodeKeluar);
         $invoiceResponse->assertOk();
         $invoiceResponse->assertSee('Subtotal');
-        $invoiceResponse->assertSee('Potongan (10.00%)');
+        $invoiceResponse->assertSee('Potongan Member:');
         $invoiceResponse->assertSee('Total Tagihan');
-        $invoiceResponse->assertSee(number_format($subtotal - $discount, 0, ',', '.'));
+        $invoiceResponse->assertSee(number_format($mixedSubtotal - $discount, 0, ',', '.'));
 
         $nonMemberResponse = $this->actingAs($admin)->post('/stok-keluar', [
             'kode_keluar' => 'KLR-NONMEMBER-' . uniqid(),
             'kode_pelanggan' => 'PLG-002',
             'tanggal_keluar' => now()->toDateString(),
             'items' => [[
-                'kode_barang' => $barang->kode_barang,
+                'kode_barang' => $washer->kode_barang,
                 'jumlah' => 1,
             ]],
         ]);
         $nonMemberResponse->assertRedirect(route('stok-keluar.index'));
         $this->assertDatabaseHas('barang', [
-            'kode_barang' => $barang->kode_barang,
-            'stok' => $initialStock - 2,
+            'kode_barang' => $washer->kode_barang,
+            'stok' => $initialWasherStock - 3,
         ]);
         $this->assertDatabaseHas('stok_keluar', [
             'kode_pelanggan' => 'PLG-002',
-            'subtotal' => $subtotal,
+            'subtotal' => $washer->harga,
             'potongan_persen' => 0,
             'potongan' => 0,
-            'total' => $subtotal,
+            'total' => $washer->harga,
+        ]);
+    }
+
+    public function test_seeded_dryer_history_reconciles_with_current_stock(): void
+    {
+        $this->assertDatabaseHas('riwayat_stok', [
+            'kode_riwayat' => 'RWY-0002',
+            'kode_barang' => 'BRG-002',
+            'jenis_transaksi' => 'Masuk',
+            'jumlah' => 6,
+            'stok_sebelum' => 12,
+            'stok_sesudah' => 18,
+        ]);
+        $this->assertDatabaseHas('riwayat_stok', [
+            'kode_riwayat' => 'RWY-0005',
+            'kode_barang' => 'BRG-002',
+            'jenis_transaksi' => 'Keluar',
+            'jumlah' => 1,
+            'stok_sebelum' => 18,
+            'stok_sesudah' => 17,
+        ]);
+        $this->assertDatabaseHas('barang', [
+            'kode_barang' => 'BRG-002',
+            'stok' => 17,
         ]);
     }
 
