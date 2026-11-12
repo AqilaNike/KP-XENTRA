@@ -141,7 +141,7 @@
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                         <span>Owner</span>
                     </div>
-                    <span class="bg-amber-500 text-slate-900 text-[9px] font-bold px-1.5 py-0.5 rounded">
+                    <span class="bg-amber-900/40 text-amber-200 border border-amber-700/50 text-[9px] font-bold px-1.5 py-0.5 rounded">
                         Hanya Pantau
                     </span>
                 </div>
@@ -159,13 +159,13 @@
                     </p>
                     <div class="space-y-1">
                         <a href="{{ route('admin.dashboard') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="layout-dashboard" class="w-5 h-5 {{ request()->routeIs('admin.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Dashboard</span>
                         </a>
 
                         <a href="{{ route('barang.index') }}" 
-                           class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('barang.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center justify-between border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('barang.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <div class="flex items-center space-x-3">
                                 <i data-lucide="boxes" class="w-5 h-5 {{ request()->routeIs('barang.*') ? 'text-white' : 'text-slate-400' }}"></i>
                                 <span>Data Barang</span>
@@ -178,25 +178,25 @@
                         </a>
 
                         <a href="{{ route('stok-masuk.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('stok-masuk.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('stok-masuk.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="arrow-down-to-line" class="w-5 h-5 text-emerald-400"></i>
                             <span>Stok Masuk</span>
                         </a>
 
                         <a href="{{ route('stok-keluar.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('stok-keluar.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('stok-keluar.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="arrow-up-from-line" class="w-5 h-5 text-amber-400"></i>
                             <span>Stok Keluar</span>
                         </a>
 
                         <a href="{{ route('riwayat-stok.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('riwayat-stok.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('riwayat-stok.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="history" class="w-5 h-5 {{ request()->routeIs('riwayat-stok.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Riwayat Stok</span>
                         </a>
 
                         <a href="{{ route('laporan.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('laporan.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="file-bar-chart" class="w-5 h-5 {{ request()->routeIs('laporan.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Laporan</span>
                         </a>
@@ -210,25 +210,25 @@
                     </p>
                     <div class="space-y-1">
                         <a href="{{ route('pemasok.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('pemasok.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('pemasok.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="truck" class="w-5 h-5 {{ request()->routeIs('pemasok.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Data Pemasok</span>
                         </a>
 
                         <a href="{{ route('pelanggan.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('pelanggan.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('pelanggan.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="users" class="w-5 h-5 {{ request()->routeIs('pelanggan.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Data Pelanggan</span>
                         </a>
 
                         <a href="{{ route('users.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="settings" class="w-5 h-5 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Pengaturan Akun</span>
                         </a>
 
                         <a href="{{ route('log-aktivitas.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('log-aktivitas.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('log-aktivitas.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
                             <i data-lucide="activity" class="w-5 h-5 {{ request()->routeIs('log-aktivitas.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>Log Aktivitas</span>
                         </a>
@@ -244,46 +244,46 @@
                     </p>
                     <div class="space-y-1">
                         <a href="{{ route('owner.dashboard') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('owner.dashboard') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="shield-check" class="w-5 h-5 text-red-400"></i>
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('owner.dashboard') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-slate-400"></i>
                             <span>Pemantauan Owner</span>
                         </a>
 
                         <a href="{{ route('laporan.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('laporan.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="file-bar-chart" class="w-5 h-5 {{ request()->routeIs('laporan.*') ? 'text-white' : 'text-red-400' }}"></i>
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('laporan.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="file-bar-chart" class="w-5 h-5 text-slate-400"></i>
                             <span>Laporan Persediaan & Stok</span>
                         </a>
 
                         <a href="{{ route('stok-masuk.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('stok-masuk.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="arrow-down-to-line" class="w-5 h-5 {{ request()->routeIs('stok-masuk.*') ? 'text-white' : 'text-emerald-400' }}"></i>
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('stok-masuk.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="arrow-down-to-line" class="w-5 h-5 text-slate-400"></i>
                             <span>Laporan Stok Masuk</span>
                         </a>
 
                         <a href="{{ route('owner.laporan') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('owner.laporan*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="arrow-left-right" class="w-5 h-5 {{ request()->routeIs('owner.laporan*') ? 'text-white' : 'text-red-400' }}"></i>
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('owner.laporan*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="arrow-left-right" class="w-5 h-5 text-slate-400"></i>
                             <span>Laporan Transaksi</span>
                         </a>
 
                         <a href="{{ route('log-aktivitas.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('log-aktivitas.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="activity" class="w-5 h-5 {{ request()->routeIs('log-aktivitas.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('log-aktivitas.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="activity" class="w-5 h-5 text-slate-400"></i>
                             <span>Log Aktivitas</span>
                         </a>
 
                         <a href="{{ route('users.index') }}" 
-                           class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-[#dc2626] text-white shadow-md shadow-red-600/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
-                            <i data-lucide="settings" class="w-5 h-5 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                           class="w-full flex items-center space-x-3 border-l-2 px-3 py-2.5 rounded-r-xl rounded-l-md font-medium text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-white/[0.06] border-red-500 text-white font-semibold' : 'border-transparent text-slate-400 hover:text-white hover:bg-[#24272d]' }}">
+                            <i data-lucide="settings" class="w-5 h-5 text-slate-400"></i>
                             <span>Pengaturan Akun</span>
                         </a>
                     </div>
                 </div>
 
-                <div class="px-3 py-3 rounded-xl bg-[#24272d]/70 border border-[#2d3139] text-xs text-slate-400 leading-relaxed">
-                    <div class="flex items-center space-x-2 text-amber-400 font-semibold mb-1">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <div class="px-3 py-3 rounded-xl bg-[#202226]/70 border border-[#343840] text-xs text-slate-500 leading-relaxed">
+                    <div class="flex items-center space-x-2 text-slate-300 font-semibold mb-1">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
                         <span>Akses Terkunci</span>
                     </div>
                     Akun Owner hanya dapat mengakses menu Pemantauan Owner dan Laporan. Hak akses operasional dimatikan.

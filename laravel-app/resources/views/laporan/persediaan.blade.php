@@ -3,12 +3,6 @@
 @section('title', request('status') === 'Menipis' ? 'Laporan Barang Mendekati Batas Minimum' : 'Laporan Persediaan dan Valuasi Stok')
 @section('header_title', request('status') === 'Menipis' ? 'Laporan Barang Mendekati Batas Minimum' : 'Laporan Persediaan dan Valuasi Stok')
 
-@section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-        {{ $isOwner ? 'Mode Eksekutif (Hanya Lihat)' : 'Audit Persediaan' }}
-    </span>
-@endsection
-
 @section('content')
 <div class="space-y-6">
 
@@ -75,15 +69,20 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <!-- Card 1: Valuasi Persediaan Total -->
         <div class="bg-white rounded-2xl p-5 text-slate-800 shadow-xs border border-slate-200">
+            @php
+                $formattedValuasi = number_format($totalValuasi, 0, ',', '.');
+                $valuasiFontScale = 100 / max(1, strlen('Rp ' . $formattedValuasi) * 0.6);
+            @endphp
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Valuasi Aset Stok</span>
                 <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
                     <i data-lucide="coins" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
-                    Rp {{ number_format($totalValuasi, 0, ',', '.') }}
+            <div class="mt-3 min-w-0 [container-type:inline-size]">
+                <span class="block whitespace-nowrap font-black text-slate-900 tracking-tight font-mono"
+                      style="font-size: clamp(0.75rem, {{ $valuasiFontScale }}cqi, 1.875rem)">
+                    Rp {{ $formattedValuasi }}
                 </span>
             </div>
             <p class="text-[11px] text-slate-400 mt-2">Dihitung dari Stok Fisik &times; Harga Satuan</p>
@@ -198,7 +197,7 @@
     <!-- Data Table of Inventory Valuation -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-collapse border border-gray-400">
+            <table class="w-full min-w-[1000px] text-left text-sm border-collapse border border-gray-400">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                         <th class="border border-gray-300 px-4 py-2" width="4%">No</th>
@@ -207,21 +206,15 @@
                         <th class="border border-gray-300 px-4 py-2">Kategori</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Stok Fisik</th>
                         <th class="border border-gray-300 px-4 py-2 text-center">Batas Min.</th>
-                        <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Harga Satuan</th>
-                        <th class="border border-gray-300 px-4 py-2 text-right">Estimasi Nilai Persediaan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-center">Status Stok</th>
+                        <th class="border border-gray-300 px-4 py-2 text-right whitespace-nowrap min-w-[160px]">Harga Satuan</th>
+                        <th class="border border-gray-300 px-4 py-2 text-right whitespace-nowrap min-w-[200px]">Estimasi Nilai Persediaan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($allBarang as $idx => $b)
                         @php
                             $badge = $b->status_badge;
-                            $badgeClass = match ($b->status_stok) {
-                                'Kritis' => 'bg-red-100 text-red-700 border-red-200',
-                                'Menipis' => 'bg-slate-100 text-slate-700 border-slate-200',
-                                default => 'bg-white text-slate-700 border-slate-300',
-                            };
-                            $badgeDot = $b->status_stok === 'Kritis' ? 'bg-red-500' : 'bg-slate-500';
                             $estimasi = $b->stok * $b->harga;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
@@ -247,17 +240,15 @@
                                 {{ $b->batas_minimum }}
                             </td>
                             <td class="border border-gray-300 px-4 py-2 text-center">
-                                <span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
-                                    @if($b->status_stok !== 'Aman')
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $badgeDot }}"></span>
-                                    @endif
+                                <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold border {{ $badge['class'] }}">
+                                    <span class="w-2 h-2 rounded-full {{ $badge['dot'] }} {{ $b->status_stok === 'Kritis' ? 'animate-ping' : '' }}"></span>
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right font-mono text-xs text-slate-700">
+                            <td class="border border-gray-300 px-4 py-2 text-right font-mono text-xs text-slate-700 whitespace-nowrap">
                                 Rp {{ number_format($b->harga, 0, ',', '.') }}
                             </td>
-                            <td class="border border-gray-300 px-4 py-2 text-right font-mono font-bold text-slate-900 text-xs sm:text-sm">
+                            <td class="border border-gray-300 px-4 py-2 text-right font-mono font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">
                                 Rp {{ number_format($estimasi, 0, ',', '.') }}
                             </td>
                         </tr>
@@ -278,7 +269,7 @@
                             {{ number_format($totalUnit) }}
                         </td>
                         <td colspan="3" class="border border-gray-300 px-4 py-2"></td>
-                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-base font-extrabold text-slate-900">
+                        <td class="border border-gray-300 px-4 py-2 text-right font-mono text-base font-extrabold text-slate-900 whitespace-nowrap">
                             Rp {{ number_format($totalValuasi, 0, ',', '.') }}
                         </td>
                     </tr>

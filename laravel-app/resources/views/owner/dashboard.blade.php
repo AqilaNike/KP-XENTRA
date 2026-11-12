@@ -3,12 +3,6 @@
 @section('title', 'Pemantauan Owner - Eksekutif')
 @section('header_title', 'Pemantauan Eksekutif & Valuasi Persediaan')
 
-@section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-        Owner (Bapak Hendra)
-    </span>
-@endsection
-
 @section('content')
 <div class="space-y-6">
 
@@ -29,12 +23,12 @@
 
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('laporan.persediaan') }}" 
-               class="inline-flex items-center space-x-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/20 transition-colors">
+               class="inline-flex items-center space-x-2 px-3.5 py-2 bg-[#b91c1c] hover:bg-red-800 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-950/20 transition-colors">
                 <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
                 <span>Lap. Persediaan</span>
             </a>
             <a href="{{ route('owner.laporan') }}" 
-               class="inline-flex items-center space-x-2 px-3.5 py-2 bg-[#dc2626] hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/30 transition-colors">
+               class="inline-flex items-center space-x-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/20 transition-colors">
                 <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
                 <span>Lap. Transaksi</span>
             </a>
@@ -46,15 +40,20 @@
         
         <!-- Valuasi Total -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            @php
+                $formattedValuasi = number_format($totalValuasi, 0, ',', '.');
+                $valuasiFontScale = 100 / max(1, strlen('Rp ' . $formattedValuasi) * 0.6);
+            @endphp
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Valuasi Persediaan Total</span>
                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
                     <i data-lucide="wallet" class="w-5 h-5"></i>
                 </div>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
-                    Rp {{ number_format($totalValuasi, 0, ',', '.') }}
+            <div class="mt-3 min-w-0 [container-type:inline-size]">
+                <span class="block whitespace-nowrap font-black text-slate-900 tracking-tight font-mono"
+                      style="font-size: clamp(0.75rem, {{ $valuasiFontScale }}cqi, 1.875rem)">
+                    Rp {{ $formattedValuasi }}
                 </span>
             </div>
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -92,7 +91,7 @@
                 </div>
             </div>
             <div class="mt-3 flex items-baseline space-x-2">
-                <span class="text-3xl font-extrabold text-blue-700 tracking-tight">{{ $totalUnitMesin }}</span>
+                <span class="text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalUnitMesin }}</span>
                 <span class="text-xs font-bold text-slate-500">Unit</span>
             </div>
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -132,11 +131,11 @@
                         <p class="text-xs text-slate-500 mt-0.5">Volume Unit Masuk (Inbound) vs Unit Keluar (Outbound)</p>
                     </div>
                     <div class="flex items-center space-x-3 text-xs font-semibold">
-                        <span class="flex items-center text-slate-800">
-                            <span class="w-2.5 h-2.5 rounded-full bg-slate-800 mr-1.5"></span> Stok Masuk
+                        <span class="flex items-center text-[#0f766e]">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#0f766e] mr-1.5"></span> Stok Masuk
                         </span>
-                        <span class="flex items-center text-red-600">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] mr-1.5"></span> Stok Keluar
+                        <span class="flex items-center text-[#b91c1c]">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#b91c1c] mr-1.5"></span> Stok Keluar
                         </span>
                     </div>
                 </div>
@@ -303,15 +302,15 @@
                     {
                         label: 'Stok Masuk (Inbound)',
                         data: {!! json_encode($chartMasuk) !!},
-                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                        borderColor: 'rgb(16, 185, 129)',
+                        backgroundColor: 'rgba(15, 118, 110, 0.75)',
+                        borderColor: '#0f766e',
                         borderRadius: 6,
                     },
                     {
                         label: 'Stok Keluar (Outbound)',
                         data: {!! json_encode($chartKeluar) !!},
-                        backgroundColor: 'rgba(220, 38, 38, 0.85)',
-                        borderColor: 'rgb(220, 38, 38)',
+                        backgroundColor: 'rgba(185, 28, 28, 0.75)',
+                        borderColor: '#b91c1c',
                         borderRadius: 6,
                     }
                 ]

@@ -3,12 +3,6 @@
 @section('title', 'Laporan Penerimaan Stok Masuk')
 @section('header_title', 'Laporan Penerimaan Stok Masuk')
 
-@section('header_badge')
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-        Inbound Logistik
-    </span>
-@endsection
-
 @section('content')
 <div class="space-y-6">
 
