@@ -12,7 +12,7 @@ class PelangganController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $query = Pelanggan::orderBy('kode_pelanggan', 'asc');
+        $query = Pelanggan::where('kode_pelanggan', '!=', 'UMUM')->orderBy('kode_pelanggan', 'asc');
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -25,7 +25,7 @@ class PelangganController extends Controller
 
         $pelangganList = $query->paginate(10)->withQueryString();
 
-        $last = Pelanggan::orderBy('id', 'desc')->first();
+        $last = Pelanggan::where('kode_pelanggan', '!=', 'UMUM')->orderBy('id', 'desc')->first();
         $nextNum = $last ? ($last->id + 1) : 1;
         $suggestedCode = 'PLG-' . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
 
@@ -38,19 +38,18 @@ class PelangganController extends Controller
             'kode_pelanggan' => 'required|unique:pelanggan,kode_pelanggan|max:20',
             'nama_pelanggan' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
-            'status_member' => 'required|in:Member,Non-member',
-            'tanggal_join' => 'nullable|required_if:status_member,Member|date',
+            'status_member' => 'nullable|in:Member,Non-member',
+            'tanggal_join' => 'nullable|date',
             'alamat' => 'nullable|string',
         ]);
 
-        $isMember = $request->status_member === 'Member';
         $pelanggan = Pelanggan::create([
             'kode_pelanggan' => strtoupper(trim($request->kode_pelanggan)),
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
-            'tanggal_join' => $isMember ? $request->tanggal_join : null,
+            'tanggal_join' => $request->tanggal_join ?: now()->toDateString(),
             'alamat' => trim($request->alamat),
-            'status_member' => $request->status_member,
+            'status_member' => $request->input('status_member', 'Member'),
             'potongan_persen' => 0,
         ]);
 
@@ -71,28 +70,26 @@ class PelangganController extends Controller
         $request->validate([
             'nama_pelanggan' => 'required|string|max:255',
             'kontak' => 'nullable|string|max:100',
-            'status_member' => 'required|in:Member,Non-member',
-            'tanggal_join' => 'nullable|required_if:status_member,Member|date',
+            'status_member' => 'nullable|in:Member,Non-member',
+            'tanggal_join' => 'nullable|date',
             'alamat' => 'nullable|string',
         ]);
 
-        $isMember = $request->status_member === 'Member';
         $fieldsToLog = [
             'nama_pelanggan',
             'kontak',
             'tanggal_join',
             'alamat',
             'status_member',
-            'potongan_persen',
         ];
         $dataLama = Arr::only($pelanggan->getAttributes(), $fieldsToLog);
 
         $pelanggan->update([
             'nama_pelanggan' => trim($request->nama_pelanggan),
             'kontak' => trim($request->kontak),
-            'tanggal_join' => $isMember ? $request->tanggal_join : null,
+            'tanggal_join' => $request->tanggal_join ?: $pelanggan->tanggal_join,
             'alamat' => trim($request->alamat),
-            'status_member' => $request->status_member,
+            'status_member' => $request->input('status_member', $pelanggan->status_member ?? 'Member'),
             'potongan_persen' => 0,
         ]);
 

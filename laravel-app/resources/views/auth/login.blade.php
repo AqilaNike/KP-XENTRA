@@ -232,7 +232,7 @@
                         </div>
                     </div>
 
-                    <!-- Opsi Tambahan: Ingat Saya & Petunjuk Kata Sandi -->
+                    <!-- Opsi Tambahan: Ingat Saya & Reset Kata Sandi -->
                     <div class="flex items-center justify-between text-xs pt-1">
                         <label class="flex items-center space-x-2 cursor-pointer text-gray-600 hover:text-gray-900 select-none">
                             <input type="checkbox" 
@@ -241,10 +241,11 @@
                             <span>Ingat Saya</span>
                         </label>
 
-                        <span class="text-right text-[11px] text-gray-500">
-                            <i data-lucide="key" class="w-3.5 h-3.5"></i>
-                            Ubah kata sandi melalui Pengaturan Akun setelah masuk.
-                        </span>
+                        <a href="{{ route('password.reset') }}" 
+                           class="font-semibold text-[#DC2626] hover:text-[#D97706] hover:underline transition-colors flex items-center space-x-1">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span>Lupa Kata Sandi?</span>
+                        </a>
                     </div>
 
                     <!-- Tombol Login Kapsul (rounded-full, bg-[#DC2626], hover:bg-[#D97706]) -->
@@ -256,6 +257,15 @@
                     </div>
 
                 </form>
+
+                <!-- Footer Akses Reset Kata Sandi -->
+                <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                    <span>Lupa kata sandi akun?</span>
+                    <a href="{{ route('password.reset') }}" class="font-bold text-[#DC2626] hover:text-[#D97706] hover:underline flex items-center space-x-1">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Reset Kata Sandi</span>
+                    </a>
+                </div>
 
             </div>
 

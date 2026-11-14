@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 use App\Models\LogAktivitas;
 
 class AuthController extends Controller
@@ -72,6 +74,43 @@ class AuthController extends Controller
         return back()->withErrors([
             'username' => 'Username / kata sandi yang Anda masukkan tidak cocok.',
         ])->onlyInput('username');
+    }
+
+    public function showResetPassword()
+    {
+        return view('auth.reset-password');
+    }
+
+    public function processResetPassword(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string|min:4|confirmed',
+        ], [
+            'username.required' => 'Username / ID Pengguna / Email wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 4 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok. Harap periksa kembali.',
+        ]);
+
+        $loginInput = trim($request->input('username'));
+
+        $user = User::where('username', $loginInput)
+            ->orWhere('email', $loginInput)
+            ->first();
+
+        if (!$user) {
+            return back()->withErrors([
+                'username' => 'Pengguna dengan Username / Email [' . $loginInput . '] tidak ditemukan dalam sistem.',
+            ])->withInput();
+        }
+
+        $user->password = Hash::make($request->input('password'));
+        $user->save();
+
+        LogAktivitas::catat('Autentikasi', 'Reset Password', 'Kata sandi pengguna [' . ($user->username ?? $user->name) . '] berhasil diatur ulang.');
+
+        return redirect()->route('login')->with('success', 'Kata sandi untuk pengguna [' . ($user->username ?? $user->name) . '] berhasil direset! Silakan masuk menggunakan kata sandi baru.');
     }
 
     public function logout(Request $request)

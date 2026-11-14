@@ -133,21 +133,6 @@
             </button>
         </div>
 
-        <!-- Role Badge Indicator -->
-        @if($isOwner)
-            <div class="px-4 pt-3 pb-1">
-                <div class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between bg-amber-950/40 border-amber-800/50 text-amber-300">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                        <span>Owner</span>
-                    </div>
-                    <span class="bg-amber-900/40 text-amber-200 border border-amber-700/50 text-[9px] font-bold px-1.5 py-0.5 rounded">
-                        Hanya Pantau
-                    </span>
-                </div>
-            </div>
-        @endif
-
         <!-- Navigation Links -->
         <div class="flex-1 overflow-y-auto px-4 py-3 space-y-5">
             

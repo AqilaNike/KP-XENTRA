@@ -103,13 +103,16 @@
                 <select name="kode_pelanggan" x-model="pelanggan" required
                         class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
                     <option value="">-- Pilih Pelanggan / Mitra CV Xentra --</option>
+                    <option value="UMUM" {{ old('kode_pelanggan') == 'UMUM' ? 'selected' : '' }}>
+                        [UMUM] Pelanggan Umum (Non-Member)
+                    </option>
                     @foreach($pelangganList as $p)
                         <option value="{{ $p->kode_pelanggan }}" {{ old('kode_pelanggan') == $p->kode_pelanggan ? 'selected' : '' }}>
                             [{{ $p->kode_pelanggan }}] {{ $p->nama_pelanggan }} &bull; {{ $p->alamat ?? 'Palembang' }}
                         </option>
                     @endforeach
                 </select>
-                <p class="mt-1.5 text-xs text-slate-500">Potongan member hanya berlaku untuk barang dengan satuan Jerigen.</p>
+                <p class="mt-1.5 text-xs text-slate-500">Pilih opsi <strong>[UMUM] Pelanggan Umum (Non-Member)</strong> untuk transaksi pelanggan umum / non-member.</p>
             </div>
             <!-- Keterangan / Referensi Proyek -->
             <div>

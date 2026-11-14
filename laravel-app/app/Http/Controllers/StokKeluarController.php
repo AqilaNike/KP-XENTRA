@@ -76,13 +76,40 @@ class StokKeluarController extends Controller
         }
 
         $barangList = Barang::orderBy('nama_barang', 'asc')->get();
-        $pelangganList = Pelanggan::orderBy('nama_pelanggan', 'asc')->get();
+        // Pastikan akun UMUM untuk transaksi non-member tersedia
+        Pelanggan::firstOrCreate(
+            ['kode_pelanggan' => 'UMUM'],
+            [
+                'nama_pelanggan' => 'Pelanggan Umum (Non-Member)',
+                'kontak' => '-',
+                'alamat' => 'Pelanggan Umum / Non-Member',
+                'status_member' => 'Non-member',
+                'potongan_persen' => 0,
+                'tanggal_join' => null,
+            ]
+        );
+        $pelangganList = Pelanggan::where('kode_pelanggan', '!=', 'UMUM')->orderBy('nama_pelanggan', 'asc')->get();
 
         return view('stok-keluar.create', compact('kodeKeluar', 'barangList', 'pelangganList'));
     }
 
     public function store(Request $request)
     {
+        // Pastikan akun UMUM dibuat jika belum ada saat store
+        if ($request->kode_pelanggan === 'UMUM') {
+            Pelanggan::firstOrCreate(
+                ['kode_pelanggan' => 'UMUM'],
+                [
+                    'nama_pelanggan' => 'Pelanggan Umum (Non-Member)',
+                    'kontak' => '-',
+                    'alamat' => 'Pelanggan Umum / Non-Member',
+                    'status_member' => 'Non-member',
+                    'potongan_persen' => 0,
+                    'tanggal_join' => null,
+                ]
+            );
+        }
+
         $request->validate([
             'kode_keluar' => 'required|unique:stok_keluar,kode_keluar',
             'kode_pelanggan' => 'required|exists:pelanggan,kode_pelanggan',

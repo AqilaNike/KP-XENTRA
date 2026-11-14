@@ -22,13 +22,13 @@ class InventoryAppTest extends TestCase
         $this->artisan('db:seed');
     }
 
-    public function test_login_page_is_accessible_without_exposing_demo_credentials(): void
+    public function test_login_page_is_accessible_and_has_reset_password_link(): void
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSee('CV XENTRA MESIN LAUNDRY');
-        $response->assertSee('Pengaturan Akun');
-        $response->assertDontSee('Reset Kata Sandi?');
+        $response->assertSee('Lupa Kata Sandi?');
+        $response->assertSee('Reset Kata Sandi');
     }
 
     public function test_login_with_single_default_user_123456(): void
@@ -42,20 +42,24 @@ class InventoryAppTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_unverified_password_reset_routes_are_disabled(): void
+    public function test_user_can_reset_password_from_login_flow(): void
     {
         $user = User::where('username', '123456')->firstOrFail();
-        $originalPassword = $user->password;
 
-        $this->get('/reset-password')->assertNotFound();
-        $this->post('/reset-password', [
+        $this->get('/reset-password')
+            ->assertOk()
+            ->assertSee('Reset Kata Sandi')
+            ->assertSee('Username atau Email Akun');
+
+        $response = $this->post('/reset-password', [
             'username' => '123456',
-            'password' => 'attacker-chosen-password',
-            'password_confirmation' => 'attacker-chosen-password',
-        ])->assertNotFound();
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ]);
 
-        $this->assertSame($originalPassword, $user->fresh()->password);
-        $this->assertTrue(Hash::check('123456', $user->fresh()->password));
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('success');
+        $this->assertTrue(Hash::check('newpassword123', $user->fresh()->password));
     }
 
     public function test_admin_can_access_dashboard(): void
@@ -93,22 +97,17 @@ class InventoryAppTest extends TestCase
         // 1. View pelanggan table
         $response = $this->actingAs($admin)->get('/pelanggan');
         $response->assertStatus(200);
-        $response->assertSee('Status');
         $response->assertSee('Tanggal Join');
-        $response->assertSee('Diskon member Rp 5.000 per Jerigen.');
+        $response->assertDontSee('Diskon member Rp 5.000 per Jerigen.');
         $response->assertDontSee('Potongan (%)');
-        $response->assertSee('Member');
-        $response->assertSee('15/02/2024');
-        $response->assertSee('Non-member');
         $response->assertDontSee('Riwayat Order');
 
-        // 2. Add new pelanggan with tanggal_join
+        // 2. Add new pelanggan without requiring status_member
         $kodePlg = 'PLG-TEST-' . rand(100, 999);
         $resStore = $this->actingAs($admin)->post('/pelanggan', [
             'kode_pelanggan' => $kodePlg,
             'nama_pelanggan' => 'Laundry Tes Otomatis',
             'kontak' => '0812-9988-7766',
-            'status_member' => 'Member',
             'tanggal_join' => '2025-05-10',
             'alamat' => 'Jl. Palembang No. 10',
         ]);
@@ -135,7 +134,8 @@ class InventoryAppTest extends TestCase
         $formResponse = $this->actingAs($admin)->get('/stok-keluar/create');
         $formResponse->assertOk();
         $formResponse->assertSee('Laundry Express Demang Lebar');
-        $formResponse->assertSee('Potongan member hanya berlaku untuk barang dengan satuan Jerigen.');
+        $formResponse->assertSee('[UMUM] Pelanggan Umum (Non-Member)');
+        $formResponse->assertDontSee('Potongan member hanya berlaku untuk barang dengan satuan Jerigen.');
         $formResponse->assertDontSee('Potongan member:');
         $formResponse->assertDontSee('Potongan 10.00%');
         $this->assertDatabaseHas('pelanggan', [
@@ -234,6 +234,24 @@ class InventoryAppTest extends TestCase
             'potongan_persen' => 0,
             'potongan' => 0,
             'total' => $washer->harga,
+        ]);
+
+        $umumResponse = $this->actingAs($admin)->post('/stok-keluar', [
+            'kode_keluar' => 'KLR-UMUM-' . uniqid(),
+            'kode_pelanggan' => 'UMUM',
+            'tanggal_keluar' => now()->toDateString(),
+            'keterangan' => 'Penjualan ke pelanggan umum non member',
+            'items' => [[
+                'kode_barang' => $detergent->kode_barang,
+                'jumlah' => 1,
+            ]],
+        ]);
+        $umumResponse->assertRedirect(route('stok-keluar.index'));
+        $this->assertDatabaseHas('stok_keluar', [
+            'kode_pelanggan' => 'UMUM',
+            'subtotal' => $detergent->harga,
+            'potongan' => 0,
+            'total' => $detergent->harga,
         ]);
     }
 
