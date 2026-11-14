@@ -40,7 +40,6 @@ class PelangganController extends Controller
             'kontak' => 'nullable|string|max:100',
             'status_member' => 'required|in:Member,Non-member',
             'tanggal_join' => 'nullable|required_if:status_member,Member|date',
-            'potongan_persen' => 'nullable|required_if:status_member,Member|numeric|min:0|max:100',
             'alamat' => 'nullable|string',
         ]);
 
@@ -52,7 +51,7 @@ class PelangganController extends Controller
             'tanggal_join' => $isMember ? $request->tanggal_join : null,
             'alamat' => trim($request->alamat),
             'status_member' => $request->status_member,
-            'potongan_persen' => $isMember ? $request->potongan_persen : 0,
+            'potongan_persen' => 0,
         ]);
 
         LogAktivitas::catat(
@@ -74,7 +73,6 @@ class PelangganController extends Controller
             'kontak' => 'nullable|string|max:100',
             'status_member' => 'required|in:Member,Non-member',
             'tanggal_join' => 'nullable|required_if:status_member,Member|date',
-            'potongan_persen' => 'nullable|required_if:status_member,Member|numeric|min:0|max:100',
             'alamat' => 'nullable|string',
         ]);
 
@@ -95,7 +93,7 @@ class PelangganController extends Controller
             'tanggal_join' => $isMember ? $request->tanggal_join : null,
             'alamat' => trim($request->alamat),
             'status_member' => $request->status_member,
-            'potongan_persen' => $isMember ? $request->potongan_persen : 0,
+            'potongan_persen' => 0,
         ]);
 
         LogAktivitas::catat(

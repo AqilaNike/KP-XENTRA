@@ -109,6 +109,7 @@
                         </option>
                     @endforeach
                 </select>
+                <p class="mt-1.5 text-xs text-slate-500">Potongan member hanya berlaku untuk barang dengan satuan Jerigen.</p>
             </div>
             <!-- Keterangan / Referensi Proyek -->
             <div>
